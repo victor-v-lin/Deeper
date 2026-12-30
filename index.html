@@ -58,14 +58,14 @@
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
     html.dark .bottom-bar-surface {
-      background-color: rgba(0, 0, 0, 0.95);
+      background-color: rgba(0, 0, 0, 0.96);
       border-top: 1px solid rgba(255, 255, 255, 0.1);
     }
     .safe-top {
       padding-top: max(env(safe-area-inset-top, 0px), 12px);
     }
     .safe-bottom-pad {
-      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
     }
     .card-surface {
       background-color: var(--surface);
@@ -73,7 +73,7 @@
     }
     .swipe-card {
       touch-action: pan-y;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
     }
     .swipe-card.dragging {
       transition: none;
@@ -84,6 +84,14 @@
     .no-scrollbar {
       -ms-overflow-style: none;
       scrollbar-width: none;
+    }
+    @keyframes timerPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .timer-done {
+      animation: timerPulse 0.9s infinite;
+      color: #ef4444;
     }
   </style>
 </head>
@@ -109,38 +117,47 @@
 
       <!-- Regular / Christian Segmented Control -->
       <div class="p-1 rounded-2xl bg-black/5 dark:bg-white/10 grid grid-cols-2 gap-1">
-        <button id="mode-regular-btn" class="py-2 rounded-xl text-xs font-semibold transition">
-          Regular
-        </button>
-        <button id="mode-christian-btn" class="py-2 rounded-xl text-xs font-semibold transition">
-          Christian
-        </button>
+        <button id="mode-regular-btn" class="py-2 rounded-xl text-xs font-semibold transition">Regular</button>
+        <button id="mode-christian-btn" class="py-2 rounded-xl text-xs font-semibold transition">Christian</button>
       </div>
     </header>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-black text-xs font-semibold shadow-lg pointer-events-none"></div>
 
     <!-- Main Views -->
     <main class="flex-1 px-4 pt-4 safe-bottom-pad">
 
       <!-- DECK VIEW -->
-      <section id="view-deck" class="space-y-4">
+      <section id="view-deck" class="space-y-3.5">
         <!-- Category Filter Chips -->
-        <div id="deck-category-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        <div id="deck-category-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+        <!-- Depth Filter Pills -->
+        <div id="depth-filter-row" class="flex items-center justify-between gap-2">
+          <div class="flex gap-1.5" id="depth-chips"></div>
+          <button id="reset-deck-btn" class="text-[11px] font-semibold text-[var(--muted)] hover:text-[var(--text)] transition shrink-0">Reset</button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-1 rounded-full bg-black/5 dark:bg-white/10 overflow-hidden">
+          <div id="deck-progress-bar" class="h-full bg-indigo-500 transition-all duration-300" style="width: 0%;"></div>
+        </div>
 
         <!-- Active Card Container -->
-        <div class="relative min-h-[360px] flex items-center justify-center">
-          <div id="active-card" class="swipe-card w-full card-surface rounded-3xl p-6 shadow-xl flex flex-col justify-between min-h-[360px]">
+        <div class="relative min-h-[350px] flex items-center justify-center">
+          <div id="active-card" class="swipe-card w-full card-surface rounded-3xl p-6 shadow-xl flex flex-col justify-between min-h-[350px]">
             <div>
               <div class="flex items-center justify-between gap-2 mb-5">
                 <span id="card-category-badge" class="px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-indigo-500/15 text-indigo-400"></span>
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1.5">
                   <span id="card-depth-badge" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-black/5 dark:bg-white/10 text-[var(--muted)]"></span>
-                  <button id="favorite-btn" class="h-8 w-8 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center text-sm active:scale-90 transition" aria-label="Favorite Question">
-                    ☆
-                  </button>
+                  <button id="share-btn" class="h-8 w-8 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center text-xs active:scale-90 transition" title="Copy or Share" aria-label="Share Question">↗</button>
+                  <button id="favorite-btn" class="h-8 w-8 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center text-sm active:scale-90 transition" title="Save Favorite" aria-label="Favorite Question">☆</button>
                 </div>
               </div>
 
-              <p id="card-question" class="text-[23px] leading-snug font-semibold tracking-tight"></p>
+              <p id="card-question" class="text-[22px] leading-snug font-semibold tracking-tight"></p>
 
               <!-- Go Deeper Expandable -->
               <div class="mt-6">
@@ -154,7 +171,7 @@
               </div>
             </div>
 
-            <div class="flex items-center justify-between pt-6 mt-4 border-t border-[var(--border)] text-xs text-[var(--muted)]">
+            <div class="flex items-center justify-between pt-5 mt-4 border-t border-[var(--border)] text-xs text-[var(--muted)]">
               <span id="card-counter">1 / 1</span>
               <span>Swipe card or tap Next</span>
             </div>
@@ -196,7 +213,7 @@
 
       <!-- SEARCH VIEW -->
       <section id="view-search" class="hidden space-y-4">
-        <input id="search-input" type="search" placeholder="Search questions or follow-ups..." class="w-full px-4 py-3 rounded-2xl card-surface text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+        <input id="search-input" type="search" placeholder="Search questions, categories, or follow-ups..." class="w-full px-4 py-3 rounded-2xl card-surface text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
         <div class="flex items-center justify-between text-xs text-[var(--muted)]">
           <span id="search-count">0 results</span>
           <button id="search-clear-btn" class="font-semibold text-indigo-500">Clear</button>
@@ -204,13 +221,26 @@
         <div id="search-results" class="space-y-3"></div>
       </section>
 
-      <!-- FAVORITES VIEW -->
+      <!-- FAVORITES & BACKUP VIEW -->
       <section id="view-favorites" class="hidden space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-bold">Saved Favorites</h2>
           <span id="favorites-count" class="text-xs text-[var(--muted)]">0 saved</span>
         </div>
         <div id="favorites-list" class="space-y-3"></div>
+
+        <!-- Backup / Restore -->
+        <div class="card-surface rounded-2xl p-4 space-y-3 mt-4">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">Backup & Custom Data</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="export-btn" class="py-2.5 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-semibold active:scale-95 transition">Export JSON</button>
+            <label class="py-2.5 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-semibold text-center cursor-pointer active:scale-95 transition">
+              Import JSON
+              <input id="import-input" type="file" accept="application/json" class="hidden" />
+            </label>
+          </div>
+          <p class="text-[11px] text-[var(--muted)]">Saves your favorites and custom questions locally.</p>
+        </div>
       </section>
     </main>
 
@@ -226,576 +256,4 @@
           <span>Topics</span>
         </button>
         <button data-tab="search" class="nav-tab flex flex-col items-center gap-1 py-1.5 rounded-xl text-[11px] font-semibold">
-          <span class="text-base">🔎</span>
-          <span>Search</span>
-        </button>
-        <button data-tab="favorites" class="nav-tab flex flex-col items-center gap-1 py-1.5 rounded-xl text-[11px] font-semibold">
-          <span class="text-base">⭐</span>
-          <span>Saved</span>
-        </button>
-      </div>
-    </nav>
-
-    <!-- Add Custom Question Modal (Bottom Sheet) -->
-    <div id="add-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end justify-center">
-      <div class="w-full max-w-md bg-[var(--surface)] dark:bg-oled border-t border-[var(--border)] rounded-t-3xl p-5 space-y-4 pb-[calc(24px+env(safe-area-inset-bottom,0px))]">
-        <div class="flex items-center justify-between">
-          <h3 class="text-base font-bold">Add Custom Question</h3>
-          <button id="close-add-btn" class="h-8 w-8 rounded-full bg-black/5 dark:bg-white/10 text-sm">✕</button>
-        </div>
-        <div class="space-y-3">
-          <div class="grid grid-cols-2 gap-2">
-            <select id="custom-mode" class="px-3 py-2.5 rounded-xl bg-black/5 dark:bg-surfaceElevated text-sm outline-none">
-              <option value="regular">Regular</option>
-              <option value="christian">Christian</option>
-            </select>
-            <select id="custom-depth" class="px-3 py-2.5 rounded-xl bg-black/5 dark:bg-surfaceElevated text-sm outline-none">
-              <option value="Light">Light</option>
-              <option value="Medium" selected>Medium</option>
-              <option value="Deep">Deep</option>
-            </select>
-          </div>
-          <input id="custom-category" type="text" placeholder="Category (e.g., Life, Faith, Values)" class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-surfaceElevated text-sm outline-none" />
-          <textarea id="custom-question" rows="3" placeholder="Main conversation question..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-surfaceElevated text-sm outline-none resize-none"></textarea>
-          <textarea id="custom-followup" rows="2" placeholder="Optional 'Go Deeper' follow-up prompt..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-surfaceElevated text-sm outline-none resize-none"></textarea>
-          <button id="save-custom-btn" class="w-full py-3 rounded-2xl bg-indigo-600 text-white text-sm font-semibold active:scale-95 transition">Save to Deck</button>
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-  <script>
-    const BASE_QUESTIONS = [
-      // REGULAR — Story & Roots
-      { id: 'r1', mode: 'regular', category: 'Story & Roots', depth: 'Light', q: 'What is a small tradition from growing up that you still appreciate today?', f: 'What made that tradition stick with you?' },
-      { id: 'r2', mode: 'regular', category: 'Story & Roots', depth: 'Medium', q: 'What moment from your teenage years shaped how you treat people now?', f: 'How would your younger self react to who you are today?' },
-      { id: 'r3', mode: 'regular', category: 'Story & Roots', depth: 'Deep', q: 'What unspoken rule did you learn in your family that you are trying to keep or unlearn?', f: 'How has that affected your closest relationships?' },
-      { id: 'r4', mode: 'regular', category: 'Story & Roots', depth: 'Medium', q: 'Who outside your family had the biggest positive influence on your path?', f: 'Have you ever told them what they meant to you?' },
-      { id: 'r5', mode: 'regular', category: 'Story & Roots', depth: 'Deep', q: 'When did you first feel like you were becoming your own person?', f: 'What helped give you the confidence to step out?' },
-
-      // REGULAR — Values & Character
-      { id: 'r6', mode: 'regular', category: 'Values & Character', depth: 'Medium', q: 'What value do you admire most in other people that you are still growing in yourself?', f: 'What does practicing that value look like in a normal week?' },
-      { id: 'r7', mode: 'regular', category: 'Values & Character', depth: 'Deep', q: 'When is it hardest for you to stay honest—even with yourself?', f: 'What helps you notice when you are avoiding the truth?' },
-      { id: 'r8', mode: 'regular', category: 'Values & Character', depth: 'Medium', q: 'What is a boundary you learned to set that brought you a lot of peace?', f: 'What made it difficult to set at first?' },
-      { id: 'r9', mode: 'regular', category: 'Values & Character', depth: 'Light', q: 'What is something people often misunderstand about your personality?', f: 'How can someone tell when you truly feel comfortable?' },
-      { id: 'r10', mode: 'regular', category: 'Values & Character', depth: 'Deep', q: 'What part of your character has been shaped most by disappointment?', f: 'What did you learn about your own resilience?' },
-
-      // REGULAR — Relationships & Connection
-      { id: 'r11', mode: 'regular', category: 'Relationships', depth: 'Light', q: 'What makes a conversation feel genuinely energizing to you?', f: 'When was the last time you lost track of time talking to someone?' },
-      { id: 'r12', mode: 'regular', category: 'Relationships', depth: 'Medium', q: 'How do you usually show people you care when words feel hard?', f: 'How do you prefer others to show up for you?' },
-      { id: 'r13', mode: 'regular', category: 'Relationships', depth: 'Deep', q: 'What kind of loyalty or trust is easiest for you to give, and what is hardest?', f: 'What helps rebuild trust once it feels strained?' },
-      { id: 'r14', mode: 'regular', category: 'Relationships', depth: 'Medium', q: 'What friendship taught you the most about being a better friend?', f: 'What habit from that friendship do you carry forward?' },
-      { id: 'r15', mode: 'regular', category: 'Relationships', depth: 'Deep', q: 'When you are overwhelmed, do you pull closer to people or pull away?', f: 'What is the most helpful thing a friend can do in that moment?' },
-
-      // REGULAR — Purpose & Future
-      { id: 'r16', mode: 'regular', category: 'Purpose & Future', depth: 'Light', q: 'If money and logistics were paused for a year, what would you spend your time building or learning?', f: 'Is there a small version of that you could start this month?' },
-      { id: 'r17', mode: 'regular', category: 'Purpose & Future', depth: 'Medium', q: 'What does a genuinely successful life look like to you at age 60?', f: 'How closely does your current calendar match that picture?' },
-      { id: 'r18', mode: 'regular', category: 'Purpose & Future', depth: 'Medium', q: 'What fear has quietly kept you from trying something you care about?', f: 'What is the worst realistic outcome if you tried?' },
-      { id: 'r19', mode: 'regular', category: 'Purpose & Future', depth: 'Deep', q: 'What do you hope people feel after spending an afternoon with you?', f: 'What small shift could help you bring more of that into your week?' },
-      { id: 'r20', mode: 'regular', category: 'Purpose & Future', depth: 'Light', q: 'What goal are you working toward right now that you rarely talk about?', f: 'What would make it feel like a win along the way?' },
-
-      // REGULAR — Growth & Reflection
-      { id: 'r21', mode: 'regular', category: 'Growth', depth: 'Medium', q: 'What belief or opinion have you changed your mind about in the last three years?', f: 'What helped you stay open enough to change?' },
-      { id: 'r22', mode: 'regular', category: 'Growth', depth: 'Light', q: 'What habit has improved your mental clarity more than you expected?', f: 'What triggers you to fall out of that habit?' },
-      { id: 'r23', mode: 'regular', category: 'Growth', depth: 'Deep', q: 'What is a mistake that ended up teaching you something priceless?', f: 'How quickly do you forgive yourself now compared to five years ago?' },
-      { id: 'r24', mode: 'regular', category: 'Growth', depth: 'Medium', q: 'Where in your life are you currently trading long-term peace for short-term comfort?', f: 'What would one brave step in the other direction look like?' },
-      { id: 'r25', mode: 'regular', category: 'Growth', depth: 'Light', q: 'What compliment do you have the hardest time truly believing?', f: 'Why do you think it feels difficult to receive?' },
-
-      // REGULAR — Fun & Lighthearted
-      { id: 'r26', mode: 'regular', category: 'Fun & Life', depth: 'Light', q: 'What is a simple everyday pleasure that always resets your mood?', f: 'When was the last time you intentionally made space for it?' },
-      { id: 'r27', mode: 'regular', category: 'Fun & Life', depth: 'Light', q: 'If you could master any skill overnight purely for joy, what would it be?', f: 'Who would be the first person you would share it with?' },
-      { id: 'r28', mode: 'regular', category: 'Fun & Life', depth: 'Light', q: 'What trip or place left you feeling the most alive or curious?', f: 'What memory from that trip still makes you smile?' },
-      { id: 'r29', mode: 'regular', category: 'Fun & Life', depth: 'Light', q: 'What song, movie, or book feels like a snapshot of a meaningful season in your life?', f: 'What do you remember most about that season?' },
-      { id: 'r30', mode: 'regular', category: 'Fun & Life', depth: 'Light', q: 'What is the best meal you have shared with someone, and what made it special?', f: 'Who would you want at your dream dinner table?' },
-
-      // CHRISTIAN — Testimony & Journey
-      { id: 'c1', mode: 'christian', category: 'Faith Journey', depth: 'Light', q: 'How did you first start taking your faith personally rather than just by habit?', f: 'Who walked alongside you during that season?' },
-      { id: 'c2', mode: 'christian', category: 'Faith Journey', depth: 'Medium', q: 'When has God felt unexpectedly close during an ordinary or difficult week?', f: 'How did that moment shift your perspective?' },
-      { id: 'c3', mode: 'christian', category: 'Faith Journey', depth: 'Deep', q: 'What season stretched your trust in God the most, and what kept you anchored?', f: 'What do you see now that you could not see back then?' },
-      { id: 'c4', mode: 'christian', category: 'Faith Journey', depth: 'Medium', q: 'What misconception about God did you have to unlearn over time?', f: 'What helped replace it with a truer picture of Him?' },
-      { id: 'c5', mode: 'christian', category: 'Faith Journey', depth: 'Deep', q: 'If you could ask God one honest question without hesitation, what would it be?', f: 'How do you sit with unanswered questions in faith?' },
-
-      // CHRISTIAN — Scripture & Prayer
-      { id: 'c6', mode: 'christian', category: 'Scripture & Prayer', depth: 'Light', q: 'What verse or Bible story has hit differently for you recently?', f: 'Why do you think it stands out in this specific season?' },
-      { id: 'c7', mode: 'christian', category: 'Scripture & Prayer', depth: 'Medium', q: 'What does your honest prayer life look like right now—beyond the polished version?', f: 'What helps you slow down enough to listen?' },
-      { id: 'c8', mode: 'christian', category: 'Scripture & Prayer', depth: 'Medium', q: 'Which character in the Bible do you relate to most in your current season?', f: 'What encouragement or warning do you take from their story?' },
-      { id: 'c9', mode: 'christian', category: 'Scripture & Prayer', depth: 'Deep', q: 'When has a prayer gone unanswered—or answered differently—in a way that shaped you?', f: 'How did you process the disappointment with God?' },
-      { id: 'c10', mode: 'christian', category: 'Scripture & Prayer', depth: 'Light', q: 'How can we specifically pray for you this week?', f: 'What would peace look like in that situation?' },
-
-      // CHRISTIAN — Grace & Forgiveness
-      { id: 'c11', mode: 'christian', category: 'Grace & Forgiveness', depth: 'Medium', q: 'Where in your life do you need to receive God’s grace instead of trying to earn it?', f: 'What makes slowing down and receiving grace feel hard?' },
-      { id: 'c12', mode: 'christian', category: 'Grace & Forgiveness', depth: 'Deep', q: 'Is there someone—including yourself—that you find difficult to truly forgive?', f: 'What does taking one small step toward mercy look like?' },
-      { id: 'c13', mode: 'christian', category: 'Grace & Forgiveness', depth: 'Medium', q: 'How does knowing you are fully known and loved by God change how you handle failure?', f: 'When do you forget that truth most easily?' },
-      { id: 'c14', mode: 'christian', category: 'Grace & Forgiveness', depth: 'Deep', q: 'What secret pressure or perfectionism do you feel like you need to lay down?', f: 'What would freedom from that pressure look like?' },
-      { id: 'c15', mode: 'christian', category: 'Grace & Forgiveness', depth: 'Light', q: 'Who has modeled Christlike kindness to you in a way you will never forget?', f: 'How can you pass that same kindness to someone this week?' },
-
-      // CHRISTIAN — Calling & Purpose
-      { id: 'c16', mode: 'christian', category: 'Calling & Purpose', depth: 'Light', q: 'What gifts or passions feel most like ways God wired you to serve others?', f: 'Where do you see opportunities to use them right now?' },
-      { id: 'c17', mode: 'christian', category: 'Calling & Purpose', depth: 'Medium', q: 'How do you discern between a good opportunity and the right calling for this season?', f: 'Who do you invite to pray and advise with you?' },
-      { id: 'c18', mode: 'christian', category: 'Calling & Purpose', depth: 'Deep', q: 'Where is God inviting you to step out in faith even though you do not have the full map?', f: 'What small act of obedience comes first?' },
-      { id: 'c19', mode: 'christian', category: 'Calling & Purpose', depth: 'Medium', q: 'What does living out your faith look like in your everyday work or school environment?', f: 'What is one challenge you face in staying authentic there?' },
-      { id: 'c20', mode: 'christian', category: 'Calling & Purpose', depth: 'Light', q: 'What kind of legacy of faith do you hope to leave behind for the people around you?', f: 'What daily habit moves you closer to that?' },
-
-      // CHRISTIAN — Community & Accountability
-      { id: 'c21', mode: 'christian', category: 'Community', depth: 'Light', q: 'What makes a church or small group feel like home to you?', f: 'How can you help create that environment for someone else?' },
-      { id: 'c22', mode: 'christian', category: 'Community', depth: 'Medium', q: 'Who in your life has permission to ask you hard, honest questions?', f: 'What helps you stay open instead of defensive?' },
-      { id: 'c23', mode: 'christian', category: 'Community', depth: 'Deep', q: 'What makes vulnerability in Christian community feel risky for you?', f: 'What helps you take the first step toward being known?' },
-      { id: 'c24', mode: 'christian', category: 'Community', depth: 'Medium', q: 'How can we encourage each other more intentionally outside of Sundays?', f: 'What kind of check-in actually feels meaningful to you?' },
-      { id: 'c25', mode: 'christian', category: 'Community', depth: 'Light', q: 'Who is someone you want to invest in or encourage more this year?', f: 'What is a simple way to reach out to them this week?' },
-
-      // CHRISTIAN — Gratitude & Joy
-      { id: 'c26', mode: 'christian', category: 'Gratitude & Joy', depth: 'Light', q: 'What small blessing this week reminded you of God’s faithfulness?', f: 'How can you remember moments like that when life gets busy?' },
-      { id: 'c27', mode: 'christian', category: 'Gratitude & Joy', depth: 'Medium', q: 'What worship song or hymn currently captures what your heart needs to sing?', f: 'What line in that song speaks to you most?' },
-      { id: 'c28', mode: 'christian', category: 'Gratitude & Joy', depth: 'Light', q: 'Where do you most easily sense God’s presence—nature, music, silence, or serving?', f: 'When was the last time you intentionally went there?' },
-      { id: 'c29', mode: 'christian', category: 'Gratitude & Joy', depth: 'Medium', q: 'How has gratitude shifted your outlook during a stressful month?', f: 'What is one thing you are thankful for right now that you used to pray for?' },
-      { id: 'c30', mode: 'christian', category: 'Gratitude & Joy', depth: 'Deep', q: 'What brings you deep, lasting joy that circumstances cannot easily take away?', f: 'How do you protect space for that joy in your routine?' }
-    ];
-
-    const STORAGE_KEY = 'deeper_app_state_v1';
-
-    const state = {
-      theme: 'dark',
-      mode: 'regular',
-      activeTab: 'deck',
-      selectedCategory: 'All',
-      deckOrder: [],
-      currentIndex: 0,
-      deeperOpen: false,
-      favorites: [],
-      customQuestions: [],
-      timerSeconds: 180,
-      timerRunning: false,
-      timerInterval: null
-    };
-
-    function loadState() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        if (saved) {
-          state.theme = saved.theme || 'dark';
-          state.mode = saved.mode || 'regular';
-          state.favorites = Array.isArray(saved.favorites) ? saved.favorites : [];
-          state.customQuestions = Array.isArray(saved.customQuestions) ? saved.customQuestions : [];
-        }
-      } catch (e) {}
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        theme: state.theme,
-        mode: state.mode,
-        favorites: state.favorites,
-        customQuestions: state.customQuestions
-      }));
-    }
-
-    function allQuestions() {
-      return [...BASE_QUESTIONS, ...state.customQuestions];
-    }
-
-    function modeQuestions() {
-      return allQuestions().filter(q => q.mode === state.mode);
-    }
-
-    function filteredDeckQuestions() {
-      const list = modeQuestions();
-      if (state.selectedCategory === 'All') return list;
-      return list.filter(q => q.category === state.selectedCategory);
-    }
-
-    function rebuildDeck(shuffle = false) {
-      const items = filteredDeckQuestions();
-      const ids = items.map(i => i.id);
-      if (shuffle) {
-        for (let i = ids.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [ids[i], ids[j]] = [ids[j], ids[i]];
-        }
-      }
-      state.deckOrder = ids;
-      state.currentIndex = 0;
-      state.deeperOpen = false;
-      renderDeck();
-    }
-
-    function applyTheme() {
-      const html = document.documentElement;
-      const meta = document.getElementById('theme-color-meta');
-      const icon = document.getElementById('theme-icon');
-      if (state.theme === 'dark') {
-        html.classList.add('dark');
-        meta.setAttribute('content', '#000000');
-        icon.textContent = '☀️';
-      } else {
-        html.classList.remove('dark');
-        meta.setAttribute('content', '#f5f5f7');
-        icon.textContent = '🌙';
-      }
-    }
-
-    function renderModeToggle() {
-      const regBtn = document.getElementById('mode-regular-btn');
-      const chrBtn = document.getElementById('mode-christian-btn');
-      const subtitle = document.getElementById('header-subtitle');
-
-      if (state.mode === 'regular') {
-        regBtn.className = 'py-2 rounded-xl text-xs font-semibold transition bg-white dark:bg-zinc-800 text-black dark:text-white shadow-sm';
-        chrBtn.className = 'py-2 rounded-xl text-xs font-semibold transition text-[var(--muted)]';
-        subtitle.textContent = `Regular Mode • ${modeQuestions().length} questions`;
-      } else {
-        chrBtn.className = 'py-2 rounded-xl text-xs font-semibold transition bg-amber-600 text-white shadow-sm';
-        regBtn.className = 'py-2 rounded-xl text-xs font-semibold transition text-[var(--muted)]';
-        subtitle.textContent = `Christian Mode • ${modeQuestions().length} questions`;
-      }
-    }
-
-    function renderCategoryChips() {
-      const container = document.getElementById('deck-category-chips');
-      const cats = ['All', ...new Set(modeQuestions().map(q => q.category))];
-      container.innerHTML = cats.map(cat => {
-        const active = cat === state.selectedCategory;
-        return `<button data-cat="${cat}" class="cat-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
-          active
-            ? (state.mode === 'christian' ? 'bg-amber-600 text-white' : 'bg-indigo-600 text-white')
-            : 'card-surface text-[var(--muted)]'
-        }">${cat}</button>`;
-      }).join('');
-      container.querySelectorAll('.cat-chip').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.selectedCategory = btn.dataset.cat;
-          renderCategoryChips();
-          rebuildDeck(false);
-        });
-      });
-    }
-
-    function renderDeck() {
-      const byId = Object.fromEntries(allQuestions().map(q => [q.id, q]));
-      const activeId = state.deckOrder[state.currentIndex];
-      const item = byId[activeId];
-
-      if (!item) {
-        document.getElementById('card-question').textContent = 'No questions found in this category.';
-        document.getElementById('card-followup').textContent = '';
-        document.getElementById('card-counter').textContent = '0 / 0';
-        return;
-      }
-
-      const catBadge = document.getElementById('card-category-badge');
-      catBadge.textContent = item.category;
-      catBadge.className = state.mode === 'christian'
-        ? 'px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-amber-500/15 text-amber-500 dark:text-amber-400'
-        : 'px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-indigo-500/15 text-indigo-500 dark:text-indigo-400';
-
-      document.getElementById('card-depth-badge').textContent = item.depth;
-      document.getElementById('card-question').textContent = item.q;
-      document.getElementById('card-followup').textContent = item.f || 'Take a moment to share a specific story or example.';
-      document.getElementById('card-counter').textContent = `${state.currentIndex + 1} / ${state.deckOrder.length}`;
-
-      const isFav = state.favorites.includes(item.id);
-      const favBtn = document.getElementById('favorite-btn');
-      favBtn.textContent = isFav ? '★' : '☆';
-      favBtn.classList.toggle('text-amber-400', isFav);
-
-      const deeperBox = document.getElementById('deeper-box');
-      const arrow = document.getElementById('deeper-arrow');
-      deeperBox.classList.toggle('hidden', !state.deeperOpen);
-      arrow.textContent = state.deeperOpen ? '▾' : '▸';
-    }
-
-    function renderCategoriesTab() {
-      const grid = document.getElementById('categories-grid');
-      const list = modeQuestions();
-      const counts = {};
-      list.forEach(q => { counts[q.category] = (counts[q.category] || 0) + 1; });
-      const entries = Object.entries(counts);
-      document.getElementById('categories-total-label').textContent = `${entries.length} topics • ${list.length} total`;
-      grid.innerHTML = entries.map(([cat, count]) => `
-        <button data-cat="${cat}" class="topic-card card-surface rounded-2xl p-4 text-left active:scale-95 transition">
-          <div class="text-sm font-bold mb-1">${cat}</div>
-          <div class="text-xs text-[var(--muted)]">${count} questions</div>
-        </button>
-      `).join('');
-      grid.querySelectorAll('.topic-card').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.selectedCategory = btn.dataset.cat;
-          switchTab('deck');
-          renderCategoryChips();
-          rebuildDeck(true);
-        });
-      });
-    }
-
-    function renderSearchTab() {
-      const query = document.getElementById('search-input').value.trim().toLowerCase();
-      const results = modeQuestions().filter(q =>
-        !query ||
-        q.q.toLowerCase().includes(query) ||
-        (q.f && q.f.toLowerCase().includes(query)) ||
-        q.category.toLowerCase().includes(query)
-      );
-      document.getElementById('search-count').textContent = `${results.length} results`;
-      const container = document.getElementById('search-results');
-      if (results.length === 0) {
-        container.innerHTML = `<div class="card-surface rounded-2xl p-6 text-center text-sm text-[var(--muted)]">No matching questions found.</div>`;
-        return;
-      }
-      container.innerHTML = results.map(q => `
-        <div class="card-surface rounded-2xl p-4 space-y-2">
-          <div class="flex items-center justify-between text-[11px] text-[var(--muted)]">
-            <span class="font-semibold">${q.category}</span>
-            <span>${q.depth}</span>
-          </div>
-          <p class="text-sm font-semibold leading-snug">${q.q}</p>
-          ${q.f ? `<p class="text-xs text-[var(--muted)]">↳ ${q.f}</p>` : ''}
-        </div>
-      `).join('');
-    }
-
-    function renderFavoritesTab() {
-      const favItems = allQuestions().filter(q => state.favorites.includes(q.id));
-      document.getElementById('favorites-count').textContent = `${favItems.length} saved`;
-      const list = document.getElementById('favorites-list');
-      if (favItems.length === 0) {
-        list.innerHTML = `<div class="card-surface rounded-2xl p-6 text-center text-sm text-[var(--muted)]">Tap ☆ on any question card to save it here.</div>`;
-        return;
-      }
-      list.innerHTML = favItems.map(q => `
-        <div class="card-surface rounded-2xl p-4 space-y-2">
-          <div class="flex items-center justify-between text-[11px] text-[var(--muted)]">
-            <span class="font-semibold uppercase">${q.mode} • ${q.category}</span>
-            <button data-remove-fav="${q.id}" class="text-amber-400 font-semibold">★ Remove</button>
-          </div>
-          <p class="text-sm font-semibold leading-snug">${q.q}</p>
-          ${q.f ? `<p class="text-xs text-[var(--muted)]">↳ ${q.f}</p>` : ''}
-        </div>
-      `).join('');
-      list.querySelectorAll('[data-remove-fav]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = btn.dataset.removeFav;
-          state.favorites = state.favorites.filter(f => f !== id);
-          saveState();
-          renderFavoritesTab();
-          renderDeck();
-        });
-      });
-    }
-
-    function switchTab(tab) {
-      state.activeTab = tab;
-      ['deck', 'categories', 'search', 'favorites'].forEach(t => {
-        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
-      });
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        btn.classList.toggle('text-indigo-500', active && state.mode === 'regular');
-        btn.classList.toggle('text-amber-500', active && state.mode === 'christian');
-        btn.classList.toggle('text-[var(--muted)]', !active);
-      });
-      if (tab === 'categories') renderCategoriesTab();
-      if (tab === 'search') renderSearchTab();
-      if (tab === 'favorites') renderFavoritesTab();
-    }
-
-    function nextCard() {
-      if (!state.deckOrder.length) return;
-      state.currentIndex = (state.currentIndex + 1) % state.deckOrder.length;
-      state.deeperOpen = false;
-      renderDeck();
-    }
-
-    function prevCard() {
-      if (!state.deckOrder.length) return;
-      state.currentIndex = (state.currentIndex - 1 + state.deckOrder.length) % state.deckOrder.length;
-      state.deeperOpen = false;
-      renderDeck();
-    }
-
-    function updateTimerDisplay() {
-      const m = String(Math.floor(state.timerSeconds / 60)).padStart(2, '0');
-      const s = String(state.timerSeconds % 60).padStart(2, '0');
-      document.getElementById('timer-display').textContent = `${m}:${s}`;
-    }
-
-    function stopTimer() {
-      clearInterval(state.timerInterval);
-      state.timerInterval = null;
-      state.timerRunning = false;
-      document.getElementById('timer-start-btn').textContent = 'Start';
-    }
-
-    // Swipe gesture support
-    let startX = 0;
-    let currentX = 0;
-    let isDragging = false;
-    const cardEl = document.getElementById('active-card');
-
-    cardEl.addEventListener('pointerdown', e => {
-      if (e.target.closest('button')) return;
-      startX = e.clientX;
-      isDragging = true;
-      cardEl.classList.add('dragging');
-    });
-
-    window.addEventListener('pointermove', e => {
-      if (!isDragging) return;
-      currentX = e.clientX - startX;
-      cardEl.style.transform = `translateX(${currentX}px) rotate(${currentX * 0.03}deg)`;
-    });
-
-    window.addEventListener('pointerup', () => {
-      if (!isDragging) return;
-      isDragging = false;
-      cardEl.classList.remove('dragging');
-      if (currentX < -75) {
-        nextCard();
-      } else if (currentX > 75) {
-        prevCard();
-      }
-      cardEl.style.transform = '';
-      currentX = 0;
-    });
-
-    // Event bindings
-    document.getElementById('theme-toggle-btn').addEventListener('click', () => {
-      state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      saveState();
-      applyTheme();
-    });
-
-    document.getElementById('mode-regular-btn').addEventListener('click', () => {
-      state.mode = 'regular';
-      state.selectedCategory = 'All';
-      saveState();
-      renderModeToggle();
-      renderCategoryChips();
-      rebuildDeck(false);
-      switchTab(state.activeTab);
-    });
-
-    document.getElementById('mode-christian-btn').addEventListener('click', () => {
-      state.mode = 'christian';
-      state.selectedCategory = 'All';
-      saveState();
-      renderModeToggle();
-      renderCategoryChips();
-      rebuildDeck(false);
-      switchTab(state.activeTab);
-    });
-
-    document.getElementById('toggle-deeper-btn').addEventListener('click', () => {
-      state.deeperOpen = !state.deeperOpen;
-      renderDeck();
-    });
-
-    document.getElementById('favorite-btn').addEventListener('click', () => {
-      const id = state.deckOrder[state.currentIndex];
-      if (!id) return;
-      if (state.favorites.includes(id)) {
-        state.favorites = state.favorites.filter(f => f !== id);
-      } else {
-        state.favorites.push(id);
-      }
-      saveState();
-      renderDeck();
-    });
-
-    document.getElementById('next-btn').addEventListener('click', nextCard);
-    document.getElementById('prev-btn').addEventListener('click', prevCard);
-    document.getElementById('shuffle-btn').addEventListener('click', () => rebuildDeck(true));
-
-    document.getElementById('timer-toggle-btn').addEventListener('click', () => {
-      document.getElementById('timer-panel').classList.toggle('hidden');
-    });
-
-    document.querySelectorAll('.timer-preset').forEach(btn => {
-      btn.addEventListener('click', () => {
-        stopTimer();
-        state.timerSeconds = Number(btn.dataset.mins) * 60;
-        updateTimerDisplay();
-      });
-    });
-
-    document.getElementById('timer-start-btn').addEventListener('click', () => {
-      if (state.timerRunning) {
-        stopTimer();
-        return;
-      }
-      state.timerRunning = true;
-      document.getElementById('timer-start-btn').textContent = 'Pause';
-      state.timerInterval = setInterval(() => {
-        if (state.timerSeconds > 0) {
-          state.timerSeconds--;
-          updateTimerDisplay();
-        } else {
-          stopTimer();
-        }
-      }, 1000);
-    });
-
-    document.getElementById('timer-reset-btn').addEventListener('click', () => {
-      stopTimer();
-      state.timerSeconds = 180;
-      updateTimerDisplay();
-    });
-
-    document.querySelectorAll('.nav-tab').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
-    document.getElementById('search-input').addEventListener('input', renderSearchTab);
-    document.getElementById('search-clear-btn').addEventListener('click', () => {
-      document.getElementById('search-input').value = '';
-      renderSearchTab();
-    });
-
-    // Add Custom Modal
-    const addModal = document.getElementById('add-modal');
-    document.getElementById('open-add-btn').addEventListener('click', () => {
-      document.getElementById('custom-mode').value = state.mode;
-      addModal.classList.remove('hidden');
-    });
-    document.getElementById('close-add-btn').addEventListener('click', () => addModal.classList.add('hidden'));
-    addModal.addEventListener('click', e => {
-      if (e.target === addModal) addModal.classList.add('hidden');
-    });
-
-    document.getElementById('save-custom-btn').addEventListener('click', () => {
-      const mode = document.getElementById('custom-mode').value;
-      const depth = document.getElementById('custom-depth').value;
-      const category = document.getElementById('custom-category').value.trim() || 'Custom';
-      const q = document.getElementById('custom-question').value.trim();
-      const f = document.getElementById('custom-followup').value.trim();
-      if (!q) return;
-      state.customQuestions.unshift({
-        id: 'custom_' + Date.now(),
-        mode,
-        category,
-        depth,
-        q,
-        f
-      });
-      saveState();
-      document.getElementById('custom-category').value = '';
-      document.getElementById('custom-question').value = '';
-      document.getElementById('custom-followup').value = '';
-      addModal.classList.add('hidden');
-      state.mode = mode;
-      state.selectedCategory = 'All';
-      renderModeToggle();
-      renderCategoryChips();
-      rebuildDeck(false);
-    });
-
-    // Init
-    loadState();
-    applyTheme();
-    renderModeToggle();
-    renderCategoryChips();
-    rebuildDeck(true);
-    switchTab('deck');
-    updateTimerDisplay();
-  </script>
-</body>
-</html>
+          <span class="
