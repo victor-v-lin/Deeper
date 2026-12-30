@@ -10,9 +10,9 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Deeper" />
-  <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=2" />
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2" />
-  <link rel="manifest" href="manifest.webmanifest?v=2" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=3" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3" />
+  <link rel="manifest" href="manifest.webmanifest?v=3" />
   <link rel="preload" href="fonts/hedvig.woff2" as="font" type="font/woff2" crossorigin />
   <script>
     // Set colors before the first paint so the page never flashes the wrong theme.
@@ -57,10 +57,13 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     [hidden] { display: none !important; }
     /* The page itself never scrolls; only <main> does. Browser toolbars and the keyboard then have nothing to push the dock with. */
-    html { -webkit-text-size-adjust: 100%; background: var(--bg); height: 100%; overflow: hidden; --dock-b: max(12px, calc(env(safe-area-inset-bottom) - 10px)); }
+    html { -webkit-text-size-adjust: 100%; background: var(--bg); --dock-b: max(12px, calc(env(safe-area-inset-bottom) - 10px)); }
+    html, body { height: 100%; height: 100dvh; overflow: hidden; }
+    /* iOS can open a Home Screen app one status bar too short. Sizing the root, and only the root, by 100vh makes it grow to the real screen. */
+    @media (display-mode: standalone), (display-mode: fullscreen) { html, body { height: 100vh; overflow: visible; overscroll-behavior: none; } }
+    html[data-short] { --dock-b: 8px; } /* Still short: the window already ends above the home indicator. */
     #app { position: fixed; inset: 0; overflow: hidden; display: flex; flex-direction: column; }
-    @media (display-mode: standalone) { #app { bottom: auto; height: 100vh; } } /* Home Screen apps can report a short window on launch. */
-    body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif; line-height: 1.45; -webkit-font-smoothing: antialiased; }
     h1, h2, h3, p { margin: 0; }
     h1, h2.title { font-family: var(--serif); font-weight: 400; font-size: 2.1rem; line-height: 1.1; letter-spacing: -.02em; }
     h2 { font-size: 1.05rem; margin: 26px 4px 10px; }
@@ -71,9 +74,8 @@
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
     .sub { color: var(--muted); font-size: .92rem; }
-    .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-    main { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: calc(env(safe-area-inset-top) + 16px) max(18px, calc((100% - 564px) / 2)) calc(var(--dock-b) + 84px); }
+    main { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: calc(env(safe-area-inset-top) + 16px) max(18px, env(safe-area-inset-right), calc((100% - 564px) / 2)) calc(var(--dock-b) + 84px) max(18px, env(safe-area-inset-left), calc((100% - 564px) / 2)); }
     main::-webkit-scrollbar { display: none; }
     main > section { flex: none; width: 100%; }
     .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; margin-bottom: 14px; }
@@ -94,7 +96,8 @@
     .chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 
     /* Cards screen */
-    main > #cards { flex: 1 0 auto; display: flex; flex-direction: column; }
+    main > #cards { flex: 1 0 0; min-height: 380px; display: flex; flex-direction: column; } /* Always exactly fills the screen, so the buttons never move. */
+    #cards > * { flex: none; }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand img { width: 36px; height: 36px; border-radius: 11px; }
     #cards .head { margin-bottom: 8px; }
@@ -103,7 +106,7 @@
     .filter span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .filter svg { width: 19px; height: 19px; color: var(--accent); }
     .count { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .stage { position: relative; flex: 1; display: flex; min-height: 330px; max-height: 680px; }
+    #cards > .stage { position: relative; flex: 1 1 0; min-height: 0; display: flex; }
     .behind, .q-card { border-radius: 32px; background: var(--paint); }
     .behind { position: absolute; inset: 0; transform: translateY(-9px) scale(.94); transform-origin: top; opacity: .55; }
     .q-card { position: relative; flex: 1; width: 100%; display: flex; flex-direction: column; color: var(--ink); overflow: hidden; touch-action: pan-y; -webkit-user-select: none; user-select: none; will-change: transform; cursor: grab; }
@@ -113,9 +116,10 @@
     .gauge { display: grid; gap: 3px; width: 16px; }
     .gauge i { height: 3px; border-radius: 2px; background: currentColor; opacity: .28; }
     .gauge i.on { opacity: 1; }
-    .q { flex: 1; display: flex; align-items: center; padding: 20px 24px; font-family: var(--serif); font-size: 2.05rem; line-height: 1.17; letter-spacing: -.015em; text-wrap: pretty; }
-    .q.long { font-size: 1.7rem; line-height: 1.22; }
-    .under { background: var(--under); color: var(--under-ink); border-radius: 28px 28px 0 0; }
+    .q { --q: 2.05rem; flex: 1 1 0; min-height: 0; overflow: hidden auto; scrollbar-width: none; display: flex; padding: 14px 24px; font-family: var(--serif); font-size: calc(var(--q) * var(--fit, 1)); line-height: 1.17; letter-spacing: -.015em; text-wrap: pretty; }
+    .q::-webkit-scrollbar { display: none; }
+    .q > span { margin: auto 0; } /* Centered, but never cut off at the top. */
+    .under { flex: none; background: var(--under); color: var(--under-ink); border-radius: 28px 28px 0 0; }
     .under button { width: 100%; min-height: 62px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 1.02rem; }
     .under button:active { transform: none; }
     .under button:focus-visible, .q-card .btn:focus-visible { outline-color: currentColor; outline-offset: -6px; }
@@ -147,6 +151,7 @@
     a.row { color: inherit; text-decoration: none; }
     .row > svg { color: var(--muted); width: 18px; height: 18px; }
     .badge { width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; flex-shrink: 0; background: var(--accent-soft); color: var(--accent); }
+    .badge.app svg { width: 46px; height: 46px; stroke-width: 0; }
     .item { display: flex; align-items: stretch; background: var(--card); border-radius: 22px; box-shadow: var(--shadow); overflow: hidden; }
     .item + .item { margin-top: 10px; }
     .item::before { content: ""; width: 8px; background: var(--paint); flex-shrink: 0; }
@@ -211,8 +216,26 @@
     .toast { position: absolute; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(var(--dock-b) + 82px); display: flex; align-items: center; gap: 14px; max-width: calc(100% - 36px); min-height: 44px; background: var(--text); color: var(--bg); padding: 0 18px; border-radius: 99px; font-size: .92rem; font-weight: 600; white-space: nowrap; }
     .toast button { min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
 
-    @media (max-height: 700px) { .q { font-size: 1.75rem; } .q.long { font-size: 1.5rem; } }
-    @media (max-height: 600px) { .stage { min-height: 236px; } .q { font-size: 1.45rem; padding: 10px 24px; } .q.long { font-size: 1.25rem; } .q-top { padding-top: 16px; } .under button { min-height: 52px; } .strip { margin-bottom: 14px; } }
+    @media (max-height: 600px) { .q { padding: 6px 20px; } .q-top { padding: 14px 20px 0; } .under button { min-height: 44px; padding: 0 20px; } .reveal p { padding: 0 20px 14px; font-size: 1rem; line-height: 1.35; } .strip { margin-bottom: 12px; } #cards .head { margin-bottom: 2px; } }
+    @media (min-width: 700px) and (min-height: 700px) {
+      .q { --q: 2.6rem; }
+      dialog { inset: 0; margin: auto; height: fit-content; border-radius: 32px; }
+      @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+    }
+    /* A phone on its side: the dock becomes a rail and the buttons sit beside the card. */
+    @media (max-height: 500px) and (min-width: 560px) {
+      .dock { left: max(10px, env(safe-area-inset-left)); bottom: auto; top: 50%; transform: translateY(-50%); flex-direction: column; width: 78px; }
+      .dock a { flex: none; min-height: 52px; }
+      main { padding: 12px max(18px, env(safe-area-inset-right)) max(12px, calc(env(safe-area-inset-bottom) - 6px)) calc(max(10px, env(safe-area-inset-left)) + 98px); }
+      main > #cards { min-height: 260px; display: grid; grid-template: auto 1fr / minmax(0, 1fr) auto; gap: 14px 16px; }
+      #cards > .head { grid-area: 1 / 1; margin: 0; }
+      #cards > .strip { grid-area: 1 / 2; margin: 0; max-width: 240px; }
+      #cards > .stage { grid-area: 2 / 1; }
+      #cards > .controls { grid-area: 2 / 2; margin: 0; display: grid; grid-template-columns: 1fr 1fr; align-content: center; justify-items: center; gap: 12px; width: 150px; justify-self: end; }
+      .controls .btn { grid-column: 1 / -1; width: 100%; }
+      .q { --q: 1.7rem; }
+      .toast { bottom: 14px; }
+    }
     @media (max-width: 350px) { .seg button { padding: 0 11px; } h1 { font-size: 1.75rem; } .controls { gap: 6px; } .brand img { display: none; } .round { width: 48px; height: 48px; } }
     @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
   </style>
@@ -525,7 +548,6 @@ const BASE_QUESTIONS = [
       search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
       plus: '<path d="M12 5v14M5 12h14"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
       check: '<path d="M20 6.500L9.500 17 4 11.500"/>', out: '<path d="M8 16L18 6M9 6h9v9"/>',
-      flame: '<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-6 2 1 3 2 3 4 2-2 2-5 1-9z"/>', tree: '<path d="M12 3l5 6h-3l5 7H5l5-7H7zM12 16v5"/>',
       edit: '<path d="M4 20h4L19 9a2.800 2.800 0 0 0-4-4L4 16z"/>',
       roots: '<path d="M12 3v9M12 12c0 4-3 4-6 8M12 12c0 4 3 4 6 8M12 12v9M8 6l4 3 4-3"/>',
       compass: '<circle cx="12" cy="12" r="8.500"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/>',
@@ -547,8 +569,8 @@ const BASE_QUESTIONS = [
     };
 
     const FAMILY = [
-      { name: 'Altar', icon: 'flame', url: 'https://victor-v-lin.github.io/Altar/', about: 'Pray with friends and family' },
-      { name: 'Cedar', icon: 'tree', url: 'https://victor-v-lin.github.io/Cedar/', about: 'Short, easy Bible stories' }
+      { name: 'Altar', bg: '#161513', mark: '<g transform="translate(48 56) scale(13)" fill="none" stroke="#d19e6a" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4.500C14.200 7.200 12.800 9.200 12.800 11.400a3.200 3.200 0 0 0 6.400 0C19.200 9.200 17.800 7.200 16 4.500zM7.500 18.500h17M10 18.500v7M22 18.500v7M6.500 25.500h19"/></g>', url: 'https://victor-v-lin.github.io/Altar/', about: 'Pray with friends and family' },
+      { name: 'Cedar', bg: '#2C6A4A', mark: '<path fill="#F6E2B3" stroke="#F6E2B3" stroke-width="10" stroke-linejoin="round" d="M256 92l56 76H200zM220 168h72l66 82H154zM196 250h120l78 84H118zM236 334h40v86h-40z"/>', url: 'https://victor-v-lin.github.io/Cedar/', about: 'Short, easy Bible stories' }
     ];
 
     /* ---------- state ---------- */
@@ -737,7 +759,7 @@ const BASE_QUESTIONS = [
         <article id="card" class="q-card ${open ? 'open' : ''}" ${paint(q)}>
           <div class="q-top"><span class="break">${esc(q.category)}</span>
             <span class="depth"><span class="gauge" aria-hidden="true">${[1, 2, 3].map(n => `<i class="${n <= lvl ? 'on' : ''}"></i>`).join('')}</span>${q.depth}</span></div>
-          <p class="q break ${q.q.length > 95 ? 'long' : ''}" aria-live="polite"><span>${esc(q.q)}</span></p>
+          <p class="q break" aria-live="polite"><span>${esc(q.q)}</span></p>
           <div class="under">
             <button type="button" data-action="deeper" aria-expanded="${open}" aria-controls="followup">Go deeper ${icon('down')}</button>
             <div class="reveal" id="followup"><div><p class="break">${esc(q.f || 'Share a specific story or example.')}</p></div></div>
@@ -761,7 +783,7 @@ const BASE_QUESTIONS = [
       const q = current();
       const upNext = byId.get(d.order[d.index + 1]);
       $('#cards').innerHTML = `
-        <header class="head"><div class="brand"><img src="icons/icon.svg?v=2" alt="" width="36" height="36" /><h1>Deeper</h1></div>${modeSeg()}</header>
+        <header class="head"><div class="brand"><img src="icons/icon.svg?v=3" alt="" width="36" height="36" /><h1>Deeper</h1></div>${modeSeg()}</header>
         <div class="strip">
           <button type="button" class="filter" data-action="filters" aria-label="Choose topic and depth. Now showing ${esc(filterName(d))}">${icon('filter')}<span>${esc(filterName(d))}</span></button>
           <span class="count">${q ? `${d.index + 1} of ${d.order.length}` : ''}</span>
@@ -775,6 +797,21 @@ const BASE_QUESTIONS = [
           <button type="button" class="btn primary" data-action="next" ${q ? '' : 'disabled'}>Next</button>
         </div>`;
       paintTimer();
+      fitCard();
+    }
+
+    // Picks the largest question size that fits. When the follow-up opens it takes room from the question, never from the buttons.
+    function fitCard() {
+      const q = $('#card .q');
+      if (!q) return;
+      const style = getComputedStyle(q);
+      const card = $('#card');
+      const room = card.clientHeight - $('.q-top', card).offsetHeight - $('.under button', card).offsetHeight - (open ? $('.reveal p', card).offsetHeight : 0) - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      let fit = 1;
+      for (; fit > .55; fit -= .06) {
+        q.style.setProperty('--fit', fit);
+        if (q.firstElementChild.offsetHeight <= room) break;
+      }
     }
 
     // The old card leaves as a copy while the new one is already in place, so fast taps never wait.
@@ -967,9 +1004,9 @@ const BASE_QUESTIONS = [
         <div id="backup">${backupHtml()}</div>
         ${iphone ? '<h2>Add to your Home Screen</h2><section class="panel"><p class="sub">In Safari, tap Share, then Add to Home Screen. Deeper opens full screen and works offline.</p></section>' : ''}
         <h2>More from vLin</h2>
-        ${FAMILY.map(a => `<a class="row" target="_blank" rel="noopener" href="${a.url}"><span class="badge">${icon(a.icon)}</span><span class="grow"><b>${a.name}</b><span class="sub">${a.about}</span></span>${icon('out')}</a>`).join('')}
+        ${FAMILY.map(a => `<a class="row" target="_blank" rel="noopener" href="${a.url}"><span class="badge app" style="background:${a.bg}"><svg viewBox="0 0 512 512" aria-hidden="true">${a.mark}</svg></span><span class="grow"><b>${a.name}</b><span class="sub">${a.about}</span></span>${icon('out')}</a>`).join('')}
         <p class="note">Deeper is part of a small family of apps made to work side by side.</p>
-        <p class="foot"><img src="icons/icon.svg?v=2" alt="" width="26" height="26" />Deeper by vLin, © 2026</p>`;
+        <p class="foot"><img src="icons/icon.svg?v=3" alt="" width="26" height="26" />Deeper by vLin, © 2026</p>`;
     }
 
     /* ---------- sheets ---------- */
@@ -1328,7 +1365,7 @@ const BASE_QUESTIONS = [
     /* ---------- actions ---------- */
     const ACTIONS = {
       mode: v => { setMode(v); render(); },
-      deeper: (_, el) => { open = !open; $('#card').classList.toggle('open', open); el.setAttribute('aria-expanded', open); },
+      deeper: (_, el) => { open = !open; $('#card').classList.toggle('open', open); el.setAttribute('aria-expanded', open); fitCard(); },
       next: () => go(1),
       prev: () => go(-1),
       saveCard: (_, el) => { const on = toggleSave(current().id); el.setAttribute('aria-pressed', on); toast(on ? 'Saved' : 'Removed from saved'); },
@@ -1407,11 +1444,27 @@ const BASE_QUESTIONS = [
       return true;
     }
     addEventListener('hashchange', () => { if (sheet.open) sheet.close(); if (!followLink()) render(); $('main').scrollTop = 0; });
+    // Measures the real window instead of guessing the device, and again whenever it changes.
+    const probe = document.createElement('i');
+    probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;height:env(safe-area-inset-top)';
+    document.body.append(probe);
+    const installed = matchMedia('(display-mode: standalone), (display-mode: fullscreen)');
+    function measure() {
+      const top = probe.offsetHeight;
+      const upright = innerHeight > innerWidth;
+      const missing = Math.max(screen.width, screen.height) - innerHeight;
+      document.documentElement.toggleAttribute('data-short', installed.matches && upright && top > 20 && missing >= top - 4 && missing < 120);
+      if (tab() === 'cards') fitCard();
+    }
+    let frame = 0;
+    addEventListener('resize', () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(measure); });
+    document.fonts?.ready.then(measure);
+
     // iOS can leave the page nudged up after the keyboard closes.
     const settle = () => { if (scrollY || document.body.scrollTop) { scrollTo(0, 0); document.body.scrollTop = 0; } };
     addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement?.matches('input, textarea')) settle(); }, 60));
     addEventListener('orientationchange', () => setTimeout(settle, 300));
-    addEventListener('pageshow', settle);
+    addEventListener('pageshow', () => { settle(); measure(); setTimeout(measure, 1000); }); // iOS settles up to a second after launch.
     $('#topics').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }); // Search key puts the keyboard away.
     darkQuery.addEventListener('change', applyLook);
 
