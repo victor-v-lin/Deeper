@@ -1004,6 +1004,7 @@ const BASE_QUESTIONS = [
       });
     }
     function timerSheet() {
+      if (timer.over) setTimer(timer.total); // Opening the timer answers the alarm.
       showSheet('Timer', `<div class="stack">
         <p class="sub">Give everyone the same time to answer.</p>
         <p id="clock" class="clock" role="timer"></p>
