@@ -10,9 +10,9 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Deeper" />
-  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=2" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2" />
+  <link rel="manifest" href="manifest.webmanifest?v=2" />
   <link rel="preload" href="fonts/hedvig.woff2" as="font" type="font/woff2" crossorigin />
   <script>
     // Set colors before the first paint so the page never flashes the wrong theme.
@@ -56,9 +56,11 @@
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     [hidden] { display: none !important; }
-    html { -webkit-text-size-adjust: 100%; background: var(--bg); }
-    body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif; line-height: 1.45; -webkit-font-smoothing: antialiased; overscroll-behavior-y: none; }
-    body:has(dialog[open]) { overflow: hidden; }
+    /* The page itself never scrolls; only <main> does. Browser toolbars and the keyboard then have nothing to push the dock with. */
+    html { -webkit-text-size-adjust: 100%; background: var(--bg); height: 100%; overflow: hidden; --dock-b: max(12px, calc(env(safe-area-inset-bottom) - 10px)); }
+    #app { position: fixed; inset: 0; overflow: hidden; display: flex; flex-direction: column; }
+    @media (display-mode: standalone) { #app { bottom: auto; height: 100vh; } } /* Home Screen apps can report a short window on launch. */
+    body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif; line-height: 1.45; -webkit-font-smoothing: antialiased; }
     h1, h2, h3, p { margin: 0; }
     h1, h2.title { font-family: var(--serif); font-weight: 400; font-size: 2.1rem; line-height: 1.1; letter-spacing: -.02em; }
     h2 { font-size: 1.05rem; margin: 26px 4px 10px; }
@@ -71,7 +73,9 @@
     .sub { color: var(--muted); font-size: .92rem; }
     .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-    main { max-width: 600px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 108px); }
+    main { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: calc(env(safe-area-inset-top) + 16px) max(18px, calc((100% - 564px) / 2)) calc(var(--dock-b) + 84px); }
+    main::-webkit-scrollbar { display: none; }
+    main > section { flex: none; width: 100%; }
     .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; margin-bottom: 14px; }
 
     /* Controls */
@@ -90,7 +94,9 @@
     .chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 
     /* Cards screen */
-    #cards { display: flex; flex-direction: column; min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 124px); }
+    main > #cards { flex: 1 0 auto; display: flex; flex-direction: column; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 36px; height: 36px; border-radius: 11px; }
     #cards .head { margin-bottom: 8px; }
     .strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
     .filter { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; font-size: .95rem; min-width: 0; }
@@ -138,6 +144,7 @@
     .grow { flex: 1; min-width: 0; }
     .row b { display: block; line-height: 1.3; overflow-wrap: anywhere; }
     .row .sub { display: block; font-size: .86rem; }
+    a.row { color: inherit; text-decoration: none; }
     .row > svg { color: var(--muted); width: 18px; height: 18px; }
     .badge { width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; flex-shrink: 0; background: var(--accent-soft); color: var(--accent); }
     .item { display: flex; align-items: stretch; background: var(--card); border-radius: 22px; box-shadow: var(--shadow); overflow: hidden; }
@@ -157,6 +164,11 @@
     .empty svg { width: 34px; height: 34px; color: var(--accent); margin-bottom: 10px; }
     .empty b { display: block; color: var(--text); font-size: 1.08rem; margin-bottom: 4px; }
     .empty .btn { margin-top: 18px; }
+    .note { color: var(--muted); font-size: .86rem; margin: 12px 4px 0; }
+    .foot { display: flex; align-items: center; justify-content: center; gap: 9px; margin: 30px 0 6px; color: var(--muted); font-size: .86rem; }
+    .foot img { width: 26px; height: 26px; border-radius: 8px; }
+    .sync { display: flex; align-items: center; gap: 7px; }
+    .sync svg { width: 17px; height: 17px; color: var(--accent); }
     .panel { background: var(--card); border-radius: 26px; padding: 18px; box-shadow: var(--shadow); }
     .setting { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; }
     .setting + .setting { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
@@ -166,9 +178,13 @@
     .break { overflow-wrap: anywhere; }
 
     /* Dock */
-    .dock { position: fixed; z-index: 20; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 10px); width: min(calc(100% - 28px), 420px); display: flex; gap: 4px; padding: 7px; border-radius: 34px; background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); border: 1px solid var(--line); box-shadow: var(--shadow); }
+    .dock { position: absolute; z-index: 20; left: 50%; transform: translateX(-50%); bottom: var(--dock-b); width: min(calc(100% - 28px), 420px); display: flex; gap: 4px; padding: 7px; border-radius: 34px; background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); border: 1px solid var(--line); box-shadow: var(--shadow); }
     .dock a { flex: 1; min-height: 54px; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: var(--muted); font-size: .7rem; font-weight: 600; transition: background-color .2s ease, color .2s ease; }
     .dock a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); }
+
+    /* Out of the way while the on-screen keyboard is up. */
+    /* It waits a moment before returning, so it never lands under a finger that is tapping a result. */
+    @media (pointer: coarse) { .dock { transition: visibility 0s .4s !important; } main:has(#search:focus) ~ .dock { visibility: hidden; transition-delay: 0s !important; } }
 
     /* Sheets */
     dialog { position: fixed; inset: auto 0 0; width: 100%; max-width: 600px; max-height: 90dvh; margin: 0 auto; padding: 0; border: 0; border-radius: 32px 32px 0 0; background: var(--bg); color: var(--text); overflow-y: auto; overscroll-behavior: contain; }
@@ -192,25 +208,27 @@
     .links { display: flex; justify-content: space-between; flex-wrap: wrap; }
     .clock { font-family: var(--serif); font-size: 4.6rem; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; padding: 10px 0 8px; }
 
-    .toast { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 92px); display: flex; align-items: center; gap: 14px; max-width: calc(100% - 36px); min-height: 44px; background: var(--text); color: var(--bg); padding: 0 18px; border-radius: 99px; font-size: .92rem; font-weight: 600; white-space: nowrap; }
+    .toast { position: absolute; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(var(--dock-b) + 82px); display: flex; align-items: center; gap: 14px; max-width: calc(100% - 36px); min-height: 44px; background: var(--text); color: var(--bg); padding: 0 18px; border-radius: 99px; font-size: .92rem; font-weight: 600; white-space: nowrap; }
     .toast button { min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
 
     @media (max-height: 700px) { .q { font-size: 1.75rem; } .q.long { font-size: 1.5rem; } }
     @media (max-height: 600px) { .stage { min-height: 236px; } .q { font-size: 1.45rem; padding: 10px 24px; } .q.long { font-size: 1.25rem; } .q-top { padding-top: 16px; } .under button { min-height: 52px; } .strip { margin-bottom: 14px; } }
-    @media (max-width: 350px) { .seg button { padding: 0 11px; } h1 { font-size: 1.75rem; } .controls { gap: 6px; } .round { width: 48px; height: 48px; } }
+    @media (max-width: 350px) { .seg button { padding: 0 11px; } h1 { font-size: 1.75rem; } .controls { gap: 6px; } .brand img { display: none; } .round { width: 48px; height: 48px; } }
     @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
 <body>
+  <div id="app">
   <main>
     <section id="cards" aria-label="Cards"></section>
     <section id="topics" aria-label="Topics" hidden></section>
     <section id="saved" aria-label="Saved" hidden></section>
-    <section id="you" aria-label="You" hidden></section>
+    <section id="me" aria-label="Me" hidden></section>
   </main>
   <nav id="dock" class="dock" aria-label="Main"></nav>
-  <dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+  <dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
   <input id="importFile" type="file" accept="application/json,.json" hidden />
   <noscript><p style="padding:24px">Deeper needs JavaScript to show the cards.</p></noscript>
 
@@ -506,6 +524,8 @@ const BASE_QUESTIONS = [
       timer: '<circle cx="12" cy="13.500" r="7.500"/><path d="M12 9.500v4l2.500 1.500M9.500 2.500h5"/>',
       search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
       plus: '<path d="M12 5v14M5 12h14"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
+      check: '<path d="M20 6.500L9.500 17 4 11.500"/>', out: '<path d="M8 16L18 6M9 6h9v9"/>',
+      flame: '<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-6 2 1 3 2 3 4 2-2 2-5 1-9z"/>', tree: '<path d="M12 3l5 6h-3l5 7H5l5-7H7zM12 16v5"/>',
       edit: '<path d="M4 20h4L19 9a2.800 2.800 0 0 0-4-4L4 16z"/>',
       roots: '<path d="M12 3v9M12 12c0 4-3 4-6 8M12 12c0 4 3 4 6 8M12 12v9M8 6l4 3 4-3"/>',
       compass: '<circle cx="12" cy="12" r="8.500"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/>',
@@ -526,6 +546,11 @@ const BASE_QUESTIONS = [
       'Faith Journey': 'path', 'Scripture & Prayer': 'book', 'Grace & Forgiveness': 'heart', 'Calling & Purpose': 'lamp', 'Community': 'group', 'Gratitude & Joy': 'sun'
     };
 
+    const FAMILY = [
+      { name: 'Altar', icon: 'flame', url: 'https://victor-v-lin.github.io/Altar/', about: 'Pray with friends and family' },
+      { name: 'Cedar', icon: 'tree', url: 'https://victor-v-lin.github.io/Cedar/', about: 'Short, easy Bible stories' }
+    ];
+
     /* ---------- state ---------- */
     // Everything loaded from storage or a backup file passes through here, so odd data cannot break the app.
     function cleanCustom(list) {
@@ -540,24 +565,76 @@ const BASE_QUESTIONS = [
       }));
     }
     const raw = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) { return {}; } })();
+    // Two copies merge entry by entry and the newer change wins, so devices can never wipe out each other.
+    const emptyBook = () => ({ saved: {}, mine: {}, seen: {}, seenReset: 0 });
+    const goodId = id => /^[\w-]{1,60}$/.test(id) && !['__proto__', 'constructor', 'prototype'].includes(id);
+    const entries = o => o && typeof o === 'object' ? Object.entries(o).filter(([id]) => goodId(id)) : [];
+    const time = t => Number.isFinite(t) && t > 0 ? t : 0;
+    function cleanBook(b) {
+      const out = emptyBook();
+      for (const [id, v] of entries(b?.saved)) if (time(v?.t)) out.saved[id] = { on: v.on === true, t: v.t };
+      for (const [id, v] of entries(b?.mine)) {
+        if (!time(v?.t) || !id.startsWith('custom_')) continue;
+        const [q] = v.del ? [{ mode: 'regular', category: '', depth: 'Medium', q: '', f: '' }] : cleanCustom([{ ...v, id }]);
+        if (q) { delete q.id; out.mine[id] = { ...q, del: !!v.del, t: v.t }; }
+      }
+      for (const [id, t] of entries(b?.seen)) if (time(t)) out.seen[id] = t;
+      out.seenReset = time(b?.seenReset);
+      return out;
+    }
+    // Copies newer entries from b into a. Returns whether a changed.
+    function mergeBook(a, b) {
+      let changed = false;
+      for (const part of ['saved', 'mine']) for (const [id, v] of Object.entries(b[part])) if (v.t > (a[part][id]?.t || 0)) { a[part][id] = { ...v }; changed = true; }
+      for (const [id, t] of Object.entries(b.seen)) if (t > (a.seen[id] || 0)) { a.seen[id] = t; changed = true; }
+      if (b.seenReset > a.seenReset) { a.seenReset = b.seenReset; changed = true; }
+      return changed;
+    }
+    // What a has that b does not, or null.
+    function newerIn(a, b) {
+      const out = {};
+      const stamp = v => v?.t ?? v ?? 0;
+      for (const part of ['saved', 'mine', 'seen']) for (const [id, v] of Object.entries(a[part])) if (stamp(v) > stamp(b[part][id])) (out[part] ||= {})[id] = v;
+      if (a.seenReset > b.seenReset) out.seenReset = a.seenReset;
+      return Object.keys(out).length ? out : null;
+    }
+    // Lists from before syncing, or from a backup file.
+    function bookFromLists(favorites, custom, t) {
+      const b = emptyBook();
+      cleanCustom(custom).forEach(({ id, ...q }, i) => { b.mine[id] = { ...q, del: false, t: t + i }; });
+      if (Array.isArray(favorites)) favorites.filter(id => typeof id === 'string' && goodId(id)).forEach((id, i) => { b.saved[id] = { on: true, t: t + i }; });
+      return b;
+    }
+
     const state = {
       theme: ['light', 'dark'].includes(raw.theme) ? raw.theme : 'auto',
       size: ['s', 'm', 'l'].includes(raw.size) ? raw.size : 'm',
       mode: raw.mode === 'christian' ? 'christian' : 'regular',
-      customQuestions: cleanCustom(raw.customQuestions),
+      book: raw.book ? cleanBook(raw.book) : bookFromLists(raw.favorites, raw.customQuestions, 1),
+      owner: typeof raw.owner === 'string' ? raw.owner : '', // The account this device's questions belong to.
+      signedIn: raw.signedIn === true,
+      customQuestions: [],
       favorites: [],
       decks: {}
     };
     let all, byId;
-    const reindex = () => { all = [...state.customQuestions, ...BASE_QUESTIONS]; byId = new Map(all.map(q => [q.id, q])); };
     const known = list => Array.isArray(list) ? [...new Set(list)].filter(id => byId.has(id)) : [];
+    const born = id => Number(id.split('_')[1]) || 0;
+    // The lists the screens use are always worked out from the book.
+    function reindex() {
+      const { saved, mine } = state.book;
+      state.customQuestions = Object.entries(mine).filter(([, q]) => !q.del).map(([id, { mode, category, depth, q, f }]) => ({ id, mode, category, depth, q, f })).sort((a, b) => born(b.id) - born(a.id));
+      all = [...state.customQuestions, ...BASE_QUESTIONS];
+      byId = new Map(all.map(q => [q.id, q]));
+      state.favorites = known(Object.entries(saved).filter(([, v]) => v.on).sort((a, b) => a[1].t - b[1].t).map(([id]) => id));
+    }
+    const isSeen = id => (state.book.seen[id] || 0) > state.book.seenReset;
     reindex();
-    state.favorites = known(raw.favorites);
 
     let warned = false;
     function persist() {
-      const { theme, size, mode, favorites, customQuestions, decks } = state;
-      try { localStorage.setItem(KEY, JSON.stringify({ theme, size, mode, favorites, customQuestions, decks })); }
+      const { theme, size, mode, decks, book, owner, signedIn } = state;
+      try { localStorage.setItem(KEY, JSON.stringify({ theme, size, mode, decks, book, owner, signedIn })); }
       catch (_) { if (!warned) { warned = true; toast('This browser is not letting Deeper save'); } }
     }
 
@@ -576,16 +653,35 @@ const BASE_QUESTIONS = [
       return ids;
     }
     function deal(mode, topic = 'All', depth = 'All') {
-      state.decks[mode] = { topic, depth, order: shuffled(pool(mode, topic, depth)), index: 0 };
+      state.decks[mode] = { topic, depth, order: freshFirst(pool(mode, topic, depth)), index: 0 };
     }
-    for (const mode of Object.keys(MODES)) {
-      const d = raw.decks?.[mode];
-      const order = known(d?.order);
-      if (!order.length) { deal(mode); continue; }
-      const topic = d.topic === SAVED || topicsOf(mode).includes(d.topic) ? d.topic : 'All';
-      const depth = DEPTHS.includes(d.depth) ? d.depth : 'All';
-      if (topic !== SAVED) order.push(...shuffled(pool(mode, topic, depth).filter(id => !order.includes(id))));
-      state.decks[mode] = { topic, depth, order, index: Math.min(Math.max(0, d.index | 0), order.length) };
+    // Questions you have not talked about yet come up before ones you have.
+    const freshFirst = ids => [...shuffled(ids.filter(id => !isSeen(id))), ...shuffled(ids.filter(isSeen))];
+    // Keeps each deck in step with the questions that exist now, without losing your place.
+    function tidyDecks(from = state.decks) {
+      for (const mode of Object.keys(MODES)) {
+        const d = from?.[mode];
+        const order = known(d?.order);
+        if (!order.length) { deal(mode); continue; }
+        const at = d.order.slice(0, Math.max(0, d.index | 0)).filter(id => byId.has(id)).length;
+        const topic = d.topic === SAVED || topicsOf(mode).includes(d.topic) ? d.topic : 'All';
+        const depth = DEPTHS.includes(d.depth) ? d.depth : 'All';
+        // An edited question may have moved to the other set, topic or depth.
+        const fits = topic === SAVED ? order : order.filter(id => { const q = byId.get(id); return q.mode === mode && (topic === 'All' || q.category === topic) && (depth === 'All' || q.depth === depth); });
+        const index = order.slice(0, at).filter(id => fits.includes(id)).length;
+        if (topic !== SAVED) fits.push(...freshFirst(pool(mode, topic, depth).filter(id => !fits.includes(id))));
+        if (!fits.length) { deal(mode); continue; }
+        state.decks[mode] = { topic, depth, order: fits, index: Math.min(index, fits.length) };
+      }
+    }
+    tidyDecks(raw.decks);
+
+    // Every change to synced data goes through here.
+    function change(part, id, value) {
+      state.book[part][id] = value;
+      reindex();
+      persist();
+      queueSync();
     }
 
     /* ---------- shared pieces ---------- */
@@ -665,7 +761,7 @@ const BASE_QUESTIONS = [
       const q = current();
       const upNext = byId.get(d.order[d.index + 1]);
       $('#cards').innerHTML = `
-        <header class="head"><h1>Deeper</h1>${modeSeg()}</header>
+        <header class="head"><div class="brand"><img src="icons/icon.svg?v=2" alt="" width="36" height="36" /><h1>Deeper</h1></div>${modeSeg()}</header>
         <div class="strip">
           <button type="button" class="filter" data-action="filters" aria-label="Choose topic and depth. Now showing ${esc(filterName(d))}">${icon('filter')}<span>${esc(filterName(d))}</span></button>
           <span class="count">${q ? `${d.index + 1} of ${d.order.length}` : ''}</span>
@@ -688,6 +784,7 @@ const BASE_QUESTIONS = [
       if (to < 0 || to > d.order.length || !d.order.length) return;
       const focused = document.activeElement?.dataset?.action;
       const ghost = $('#card').cloneNode(true);
+      if (step > 0 && current()) { state.book.seen[current().id] = Date.now(); queueSync(4000); }
       d.index = to;
       open = false;
       persist();
@@ -775,16 +872,17 @@ const BASE_QUESTIONS = [
     }
 
     function toggleSave(id) {
-      const at = state.favorites.indexOf(id);
-      if (at < 0) state.favorites.push(id); else state.favorites.splice(at, 1);
-      persist();
-      return at;
+      const on = !state.favorites.includes(id);
+      change('saved', id, { on, t: Date.now() });
+      return on;
     }
 
     async function share() {
       const q = current();
       if (!q) return;
-      const text = q.f ? `${q.q}\n\nGo deeper: ${q.f}` : q.q;
+      // Built-in questions carry a link that opens the same card.
+      const link = q.id.startsWith('custom_') ? '' : `\n\n${location.origin}${location.pathname}#q-${q.id}`;
+      const text = `${q.q}${q.f ? `\n\nGo deeper: ${q.f}` : ''}${link}`;
       if (navigator.share) {
         try { await navigator.share({ text }); return; }
         catch (e) { if (e.name === 'AbortError') return; } // Closing the share menu is not an error.
@@ -795,13 +893,18 @@ const BASE_QUESTIONS = [
 
     /* ---------- topics and search ---------- */
     let query = '';
+    function topicCount(t) {
+      const ids = pool(state.mode, t, 'All');
+      const fresh = ids.filter(id => !isSeen(id)).length;
+      return plural(ids.length, 'question') + (fresh === ids.length ? '' : fresh ? `, ${fresh} new` : ', all seen');
+    }
     function topicsBody() {
       const words = query.toLowerCase().split(/\s+/).filter(Boolean);
       if (!words.length) {
         return `<div style="margin-bottom:14px">${modeSeg()}</div>` + topicsOf(state.mode).map(t => `
           <button type="button" class="row" data-action="topic" data-value="${esc(t)}">
             <span class="badge">${icon(TOPIC_ICONS[t] || 'edit')}</span>
-            <span class="grow"><b>${esc(t)}</b><span class="sub">${plural(pool(state.mode, t, 'All').length, 'question')}</span></span>${icon('next')}
+            <span class="grow"><b>${esc(t)}</b><span class="sub">${topicCount(t)}</span></span>${icon('next')}
           </button>`).join('');
       }
       const hits = all.filter(q => { const text = `${q.q} ${q.f} ${q.category} ${q.depth}`.toLowerCase(); return words.every(w => text.includes(w)); });
@@ -831,32 +934,42 @@ const BASE_QUESTIONS = [
         ${!mine && list.length ? `<button type="button" class="btn primary wide" style="margin-top:16px" data-action="playSaved">Talk through ${list.length === 1 ? 'this one' : `these ${list.length}`}</button>` : ''}`;
     }
 
-    /* ---------- you ---------- */
+    /* ---------- me ---------- */
     const auth = { status: 'idle', user: null };
+    const synced = () => !!auth.user && sync.status === 'ok';
     function accountHtml() {
       const u = auth.user;
       if (u) return `<div><b class="break">${esc(u.displayName || u.email || 'Signed in')}</b>${u.displayName ? `<p class="sub break">${esc(u.email)}</p>` : ''}</div>
+        <p class="sub sync">${sync.status === 'ok' ? `${icon('check')}Synced to your account` : sync.status === 'denied' ? 'Your account can’t store questions yet. They’re safe on this device.' : sync.status === 'waiting' ? 'Not synced yet. Deeper will try again when you’re online.' : 'Syncing…'}</p>
         <button type="button" class="btn wide" data-action="signOut">Sign out</button>`;
       if (auth.status === 'offline') return '<p class="sub">Could not reach sign-in. Check your connection.</p><button type="button" class="btn wide" data-action="retryAuth">Try again</button>';
       if (auth.status !== 'ready') return '<p class="sub">Checking your account…</p>';
-      return '<button type="button" class="btn primary wide" data-action="signIn">Sign in or create account</button>';
+      return '<p class="sub">Sign in to keep your saved and written questions on all your devices.</p><button type="button" class="btn primary wide" data-action="signIn">Sign in or create account</button>';
     }
-    function renderYou() {
+    // Only shown while questions live on this device alone; a synced account already is the backup.
+    const backupHtml = () => synced() ? '' : `<h2>Backup</h2>
+      <section class="panel stack">
+        <p class="sub">Without a synced account, your questions are only on this device.</p>
+        <div class="pair"><button type="button" class="btn" data-action="export">Back up</button><button type="button" class="btn" data-action="import">Restore</button></div>
+      </section>`;
+    function renderMe() {
       const iphone = /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone;
-      $('#you').innerHTML = `
-        <header class="head"><h1>You</h1></header>
+      const seen = BASE_QUESTIONS.filter(q => isSeen(q.id)).length;
+      $('#me').innerHTML = `
+        <header class="head"><h1>Me</h1></header>
+        <section class="panel stack" id="account">${accountHtml()}</section>
+        <h2>Settings</h2>
         <section class="panel">
           <div class="setting"><b>Appearance</b>${seg('theme', state.theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], 'Appearance')}</div>
           <div class="setting"><b>Text size</b>${seg('size', state.size, [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']], 'Text size')}</div>
+          <div class="setting"><div class="grow"><b>New questions first</b><p class="sub">You’ve seen ${seen} of ${BASE_QUESTIONS.length}</p></div>${seen ? '<button type="button" class="btn" style="min-height:44px" data-action="startFresh">Start fresh</button>' : ''}</div>
         </section>
-        <h2>Account</h2>
-        <section class="panel stack" id="account">${accountHtml()}</section>
-        <h2>Backup</h2>
-        <section class="panel stack">
-          <p class="sub">Your saved and written questions stay on this device. Back them up to move them to another one.</p>
-          <div class="pair"><button type="button" class="btn" data-action="export">Back up</button><button type="button" class="btn" data-action="import">Restore</button></div>
-        </section>
-        ${iphone ? '<h2>Add to your Home Screen</h2><section class="panel"><p class="sub">In Safari, tap Share, then Add to Home Screen. Deeper opens full screen and works offline.</p></section>' : ''}`;
+        <div id="backup">${backupHtml()}</div>
+        ${iphone ? '<h2>Add to your Home Screen</h2><section class="panel"><p class="sub">In Safari, tap Share, then Add to Home Screen. Deeper opens full screen and works offline.</p></section>' : ''}
+        <h2>More from vLin</h2>
+        ${FAMILY.map(a => `<a class="row" target="_blank" rel="noopener" href="${a.url}"><span class="badge">${icon(a.icon)}</span><span class="grow"><b>${a.name}</b><span class="sub">${a.about}</span></span>${icon('out')}</a>`).join('')}
+        <p class="note">Deeper is part of a small family of apps made to work side by side.</p>
+        <p class="foot"><img src="icons/icon.svg?v=2" alt="" width="26" height="26" />Deeper by vLin, © 2026</p>`;
     }
 
     /* ---------- sheets ---------- */
@@ -904,45 +1017,34 @@ const BASE_QUESTIONS = [
       if (!text) { $('#edError').textContent = 'Write a question first.'; $('#edQ').focus(); return; }
       const isNew = !draft.id;
       const id = draft.id || `custom_${Date.now()}`;
-      const [q] = cleanCustom([{ ...draft, id, q: text, f: $('#edF').value, category: $('#edC').value }]);
-      if (isNew) state.customQuestions.unshift(q);
-      else {
-        state.customQuestions = state.customQuestions.map(c => c.id === id ? q : c);
-        dropFromDecks(id);
-      }
-      reindex();
+      const [{ id: _, ...q }] = cleanCustom([{ ...draft, id, q: text, f: $('#edF').value, category: $('#edC').value }]);
+      change('mine', id, { ...q, del: false, t: Date.now() });
+      const showing = deck().order[deck().index] === id;
+      tidyDecks();
       const d = state.decks[q.mode];
-      const upNext = pool(q.mode, d.topic, d.depth).includes(id);
-      if (upNext) d.order.splice(Math.min(d.index + 1, d.order.length), 0, id);
+      const from = d.order.indexOf(id);
+      if (isNew && from > d.index) { d.order.splice(from, 1); d.order.splice(Math.min(d.index + 1, d.order.length), 0, id); }
+      if (showing) open = false;
       persist();
       sheet.close();
       shelf = 'mine';
       if (tab() === 'saved') renderSaved(); else visit('saved');
-      toast(isNew && upNext && q.mode === state.mode ? 'Saved. It’s up next in the deck' : 'Question saved');
-    }
-    function dropFromDecks(id) {
-      for (const d of Object.values(state.decks)) {
-        const at = d.order.indexOf(id);
-        if (at < 0) continue;
-        d.order.splice(at, 1);
-        if (at < d.index) d.index--;
-      }
+      toast(isNew && from >= 0 && q.mode === state.mode ? 'Saved. It’s up next in the deck' : 'Question saved');
     }
     function deleteDraft() {
-      const before = JSON.stringify([state.customQuestions, state.favorites, state.decks]);
       const { id } = draft;
-      state.customQuestions = state.customQuestions.filter(q => q.id !== id);
-      state.favorites = state.favorites.filter(f => f !== id);
-      dropFromDecks(id);
-      reindex();
-      // A topic that only held this question is gone, so its deck starts fresh.
-      for (const mode of Object.keys(MODES)) if (!state.decks[mode].order.length) deal(mode);
+      const before = state.book.mine[id];
+      const decks = JSON.stringify(state.decks);
+      change('mine', id, { mode: 'regular', category: '', depth: 'Medium', q: '', f: '', del: true, t: Date.now() });
+      tidyDecks();
       persist();
       sheet.close();
       render();
       toast('Question deleted', () => {
-        [state.customQuestions, state.favorites, state.decks] = JSON.parse(before);
-        reindex(); persist(); render();
+        change('mine', id, { ...before, t: Date.now() });
+        tidyDecks(JSON.parse(decks));
+        persist();
+        render();
       });
     }
 
@@ -1029,24 +1131,24 @@ const BASE_QUESTIONS = [
       toast('Backup saved');
     }
     $('#importFile').addEventListener('change', async e => {
-      const file = e.target.files[0];
+      const picked = e.target.files[0];
       e.target.value = ''; // Lets the same file be chosen again.
-      if (!file) return;
+      if (!picked) return;
       try {
-        const data = JSON.parse(await file.text());
+        const data = JSON.parse(await picked.text());
         if (!Array.isArray(data?.favorites) && !Array.isArray(data?.customQuestions)) throw new Error('not a backup');
-        const added = cleanCustom(data.customQuestions).filter(q => !byId.has(q.id));
-        state.customQuestions.push(...added);
+        const total = () => state.customQuestions.length + state.favorites.length;
+        const before = total();
+        const file = bookFromLists(data.favorites, data.customQuestions, Date.now());
+        // What you already have stays as it is; a backup only adds.
+        for (const id of [...state.favorites, ...state.customQuestions.map(q => q.id)]) { if (state.favorites.includes(id)) delete file.saved[id]; if (byId.has(id)) delete file.mine[id]; }
+        mergeBook(state.book, file);
         reindex();
-        const before = state.favorites.length;
-        state.favorites = known([...state.favorites, ...(Array.isArray(data.favorites) ? data.favorites : [])]);
-        for (const q of added) {
-          const d = state.decks[q.mode];
-          if (pool(q.mode, d.topic, d.depth).includes(q.id)) d.order.push(q.id);
-        }
+        tidyDecks();
         persist();
+        queueSync();
         render();
-        toast(`Restored ${plural(added.length + state.favorites.length - before, 'question')}`);
+        toast(`Restored ${plural(total() - before, 'question')}`);
       } catch (_) { toast('That file is not a Deeper backup'); }
     });
 
@@ -1062,21 +1164,107 @@ const BASE_QUESTIONS = [
     };
     const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
     let fb = null, session = null, loadingAuth = null;
-    const showAccount = () => { const el = $('#account'); if (el) el.innerHTML = accountHtml(); };
+    const showAccount = () => { if ($('#account')) { $('#account').innerHTML = accountHtml(); $('#backup').innerHTML = backupHtml(); } };
     function loadAuth() {
       if (session) return Promise.resolve();
       return loadingAuth ||= (async () => {
         auth.status = 'loading';
         try {
-          const [app, sdk] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js')]);
+          const [app, sdk, store] = await Promise.all(['app', 'auth', 'firestore-lite'].map(name => import(`${SDK}firebase-${name}.js`)));
           const apps = app.getApps();
-          session = sdk.getAuth(apps.length ? apps[0] : app.initializeApp(FIREBASE));
-          fb = sdk;
-          fb.onAuthStateChanged(session, user => { auth.user = user; auth.status = 'ready'; showAccount(); });
+          const instance = apps.length ? apps[0] : app.initializeApp(FIREBASE);
+          session = sdk.getAuth(instance);
+          fb = { ...sdk, ...store, db: store.getFirestore(instance) };
+          fb.onAuthStateChanged(session, onUser);
         } catch (_) { auth.status = 'offline'; showAccount(); }
         finally { loadingAuth = null; }
       })();
     }
+
+    /* ---------- sync: one private record per account, shared with the other vLin apps, where Deeper only touches its own part ---------- */
+    const sync = { status: 'idle', remote: null, busy: false, again: false, timer: 0, last: 0 };
+    function onUser(user) {
+      auth.user = user;
+      auth.status = 'ready';
+      sync.remote = null;
+      sync.status = 'idle';
+      state.signedIn = !!user;
+      if (user && state.owner !== user.uid) {
+        // Someone else's questions step aside instead of mixing into this account. They come back when that person signs in.
+        if (state.owner) {
+          try { localStorage.setItem(`${KEY}:${state.owner}`, JSON.stringify(state.book)); } catch (_) {}
+          let own = null;
+          try { own = JSON.parse(localStorage.getItem(`${KEY}:${user.uid}`)); localStorage.removeItem(`${KEY}:${user.uid}`); } catch (_) {}
+          state.book = cleanBook(own);
+          state.decks = {};
+          reindex();
+          tidyDecks();
+        }
+        state.owner = user.uid;
+        refresh();
+      }
+      persist();
+      showAccount();
+      if (user) syncNow(true);
+    }
+    function queueSync(wait = 800) {
+      if (!auth.user) return;
+      clearTimeout(sync.timer);
+      sync.timer = setTimeout(syncNow, wait);
+    }
+    async function syncNow(pull) {
+      if (!auth.user || !fb) return;
+      clearTimeout(sync.timer);
+      if (sync.busy) { sync.again = true; return; }
+      sync.busy = true;
+      const { uid } = auth.user;
+      const mine = () => auth.user?.uid === uid;
+      let status = 'ok';
+      try {
+        const ref = fb.doc(fb.db, 'users', uid);
+        if (pull === true || !sync.remote) {
+          const remote = cleanBook((await fb.getDoc(ref)).data()?.deeper);
+          if (!mine()) return;
+          sync.remote = remote;
+          sync.last = Date.now();
+          if (mergeBook(state.book, remote)) { reindex(); tidyDecks(); persist(); refresh(); }
+        }
+        const news = newerIn(state.book, sync.remote);
+        if (news) {
+          const sent = structuredClone(news);
+          await fb.setDoc(ref, { deeper: sent }, { merge: true });
+          if (!mine()) return;
+          mergeBook(sync.remote, { ...emptyBook(), ...sent });
+        }
+      } catch (e) {
+        status = e?.code === 'permission-denied' ? 'denied' : 'waiting';
+      } finally {
+        sync.busy = false;
+        if (mine()) { if (sync.status !== status) { sync.status = status; showAccount(); } }
+        if (sync.again) { sync.again = false; syncNow(!mine()); }
+      }
+    }
+    // Shows new data without interrupting typing or an open sheet.
+    function refresh() {
+      const now = tab();
+      if (now === 'cards') { if (!drag) renderCards(); }
+      else if (now === 'topics') { if ($('#topicsBody')) $('#topicsBody').innerHTML = topicsBody(); }
+      else render();
+    }
+    addEventListener('online', () => { if (auth.user) syncNow(true); else if (state.signedIn || tab() === 'me') loadAuth(); });
+    document.addEventListener('visibilitychange', () => {
+      if (!auth.user) return;
+      if (document.hidden) syncNow(); else if (Date.now() - sync.last > 30000) syncNow(true);
+    });
+    // Another tab changed something: take its newer entries instead of overwriting them.
+    addEventListener('storage', e => {
+      if (e.key !== KEY || !e.newValue) return;
+      try {
+        const other = JSON.parse(e.newValue);
+        if ((other.owner || '') === state.owner && mergeBook(state.book, cleanBook(other.book))) { reindex(); tidyDecks(); refresh(); }
+      } catch (_) {}
+    });
+
     const WRONG = 'Email or password is incorrect. If you signed up with Google, use that button.';
     const ERRORS = {
       'invalid-credential': WRONG, 'wrong-password': WRONG, 'user-not-found': WRONG,
@@ -1123,7 +1311,7 @@ const BASE_QUESTIONS = [
         if (code !== 'popup-closed-by-user' && code !== 'cancelled-popup-request') authMessage(ERRORS[code] || 'Something went wrong. Try again.');
       } finally { busy = false; buttons.forEach(b => { b.disabled = false; }); }
     }
-    const signedIn = text => () => { sheet.close(); toast(text); };
+    const welcome = text => () => { sheet.close(); toast(text); };
     function submitAuth() {
       email = $('#authEmail').value.trim();
       const password = $('#authPassword')?.value;
@@ -1133,8 +1321,8 @@ const BASE_QUESTIONS = [
         catch (e) { if (e?.code !== 'auth/user-not-found') throw e; } // Never reveal who has an account.
       }, () => authMessage('If that email has an account, a reset link is on its way.', true));
       if (!password) return authMessage('Enter your password.');
-      if (form === 'up') authRun(() => fb.createUserWithEmailAndPassword(session, email, password), signedIn('Account created'));
-      else authRun(() => fb.signInWithEmailAndPassword(session, email, password), signedIn('Signed in'));
+      if (form === 'up') authRun(() => fb.createUserWithEmailAndPassword(session, email, password), welcome('Account created'));
+      else authRun(() => fb.signInWithEmailAndPassword(session, email, password), welcome('Signed in'));
     }
 
     /* ---------- actions ---------- */
@@ -1143,7 +1331,7 @@ const BASE_QUESTIONS = [
       deeper: (_, el) => { open = !open; $('#card').classList.toggle('open', open); el.setAttribute('aria-expanded', open); },
       next: () => go(1),
       prev: () => go(-1),
-      saveCard: (_, el) => { const at = toggleSave(current().id); el.setAttribute('aria-pressed', at < 0); toast(at < 0 ? 'Saved' : 'Removed from saved'); },
+      saveCard: (_, el) => { const on = toggleSave(current().id); el.setAttribute('aria-pressed', on); toast(on ? 'Saved' : 'Removed from saved'); },
       share,
       shuffle: () => { const d = deck(); d.order = shuffled(d.order); d.index = 0; open = false; persist(); renderCards(); },
       filters: () => { pick = { topic: deck().topic, depth: deck().depth }; filterSheet(); },
@@ -1157,10 +1345,11 @@ const BASE_QUESTIONS = [
       topic: v => { deal(state.mode, v); open = false; persist(); visit('cards'); },
       open: openQuestion,
       toggleSave: (id, el) => {
-        const at = toggleSave(id);
-        if (tab() !== 'saved') { el.classList.toggle('on-saved', at < 0); el.setAttribute('aria-pressed', at < 0); return; }
+        const before = state.book.saved[id];
+        const on = toggleSave(id);
+        if (tab() !== 'saved') { el.classList.toggle('on-saved', on); el.setAttribute('aria-pressed', on); return; }
         renderSaved();
-        toast('Removed from saved', () => { state.favorites.splice(at, 0, id); persist(); render(); });
+        toast('Removed from saved', () => { change('saved', id, { ...before, t: Date.now() }); render(); });
       },
       shelf: v => { shelf = v; renderSaved(); },
       cards: () => visit('cards'),
@@ -1171,15 +1360,16 @@ const BASE_QUESTIONS = [
       edDepth: (v, el) => pressIn(el, 'depth'),
       deleteQ: deleteDraft,
       close: () => sheet.close(),
-      theme: v => { state.theme = v; applyLook(); persist(); renderYou(); },
-      size: v => { state.size = v; applyLook(); persist(); renderYou(); },
+      theme: v => { state.theme = v; applyLook(); persist(); renderMe(); },
+      size: v => { state.size = v; applyLook(); persist(); renderMe(); },
+      startFresh: () => { state.book.seenReset = Date.now(); persist(); queueSync(); renderMe(); toast('Every question counts as new again'); },
       export: exportBackup,
       import: () => $('#importFile').click(),
       retryAuth: () => { auth.status = 'loading'; showAccount(); loadAuth(); },
       signIn: () => { form = 'in'; authSheet(); },
       authForm: v => { email = $('#authEmail').value.trim(); form = v; authSheet(); },
-      google: () => authRun(() => { const p = new fb.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return fb.signInWithPopup(session, p); }, signedIn('Signed in')),
-      signOut: () => authRun(() => fb.signOut(session), () => toast('Signed out'))
+      google: () => authRun(() => { const p = new fb.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return fb.signInWithPopup(session, p); }, welcome('Signed in')),
+      signOut: () => authRun(async () => { await syncNow(); await fb.signOut(session); }, () => toast('Signed out'))
     };
     document.addEventListener('click', e => {
       if (swallow) { e.preventDefault(); return; }
@@ -1195,22 +1385,39 @@ const BASE_QUESTIONS = [
     $('#topics').addEventListener('input', e => { query = e.target.value; $('#topicsBody').innerHTML = topicsBody(); });
 
     /* ---------- tabs ---------- */
-    const TABS = { cards: ['Cards', 'cards', renderCards], topics: ['Topics', 'topics', renderTopics], saved: ['Saved', 'save', renderSaved], you: ['You', 'you', renderYou] };
-    const tab = () => { const t = location.hash.slice(1); return Object.hasOwn(TABS, t) ? t : 'cards'; };
+    const TABS = { cards: ['Cards', 'cards', renderCards], topics: ['Topics', 'topics', renderTopics], saved: ['Saved', 'save', renderSaved], me: ['Me', 'you', renderMe] };
+    const tab = () => { const t = location.hash.slice(1).replace(/^you$/, 'me'); return Object.hasOwn(TABS, t) ? t : 'cards'; };
     const visit = t => { if (tab() === t) render(); else location.hash = t; };
     function render() {
       const now = tab();
       for (const t of Object.keys(TABS)) $('#' + t).hidden = t !== now;
       document.querySelectorAll('.dock a').forEach(a => { if (a.hash === '#' + now) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
       TABS[now][2]();
-      if (now === 'you') loadAuth();
+      if (now === 'me') loadAuth();
     }
     $('#dock').innerHTML = Object.entries(TABS).map(([t, [name, glyph]]) => `<a href="#${t}">${icon(glyph)}<span>${name}</span></a>`).join('');
-    addEventListener('hashchange', () => { if (sheet.open) sheet.close(); render(); scrollTo(0, 0); });
+    // A shared link such as #q-r12 opens that card.
+    function followLink() {
+      const id = location.hash.match(/^#q-([\w-]+)$/)?.[1];
+      if (!id) return false;
+      history.replaceState(null, '', '#cards');
+      if (!byId.has(id)) return false;
+      openQuestion(id);
+      return true;
+    }
+    addEventListener('hashchange', () => { if (sheet.open) sheet.close(); if (!followLink()) render(); $('main').scrollTop = 0; });
+    // iOS can leave the page nudged up after the keyboard closes.
+    const settle = () => { if (scrollY || document.body.scrollTop) { scrollTo(0, 0); document.body.scrollTop = 0; } };
+    addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement?.matches('input, textarea')) settle(); }, 60));
+    addEventListener('orientationchange', () => setTimeout(settle, 300));
+    addEventListener('pageshow', settle);
+    $('#topics').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }); // Search key puts the keyboard away.
     darkQuery.addEventListener('change', applyLook);
 
     applyLook();
-    render();
+    if (!followLink()) render();
+    persist();
+    if (state.signedIn) addEventListener('load', () => setTimeout(loadAuth, 300)); // Signed-out visits never download the sign-in code.
     if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   })();
   </script>
