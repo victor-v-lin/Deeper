@@ -112,6 +112,7 @@
           <button id="theme-toggle-btn" class="h-9 w-9 rounded-full card-surface flex items-center justify-center hover:opacity-80 active:scale-95 transition" title="Toggle Theme" aria-label="Toggle Dark Mode">
             <span id="theme-icon">☀️</span>
           </button>
+          <button id="account-btn" class="hidden h-9 min-w-9 px-3 rounded-full text-xs font-semibold card-surface hover:opacity-80 active:scale-95 transition" aria-label="Sign in">Sign in</button>
         </div>
       </div>
 
@@ -290,6 +291,44 @@
           <textarea id="custom-followup" rows="2" placeholder="Optional 'Go Deeper' follow-up prompt..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-surfaceElevated text-sm outline-none resize-none"></textarea>
           <button id="save-custom-btn" class="w-full py-3 rounded-2xl bg-indigo-600 text-white text-sm font-semibold active:scale-95 transition">Save to Deck</button>
         </div>
+      </div>
+    </div>
+
+    <!-- Account Modal (Bottom Sheet) -->
+    <div id="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-title" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end justify-center">
+      <div class="w-full max-w-md bg-[var(--surface)] dark:bg-oled border-t border-[var(--border)] rounded-t-3xl p-5 space-y-4 pb-[calc(24px+env(safe-area-inset-bottom,0px))]">
+        <div class="flex items-center justify-between">
+          <h3 id="account-title" class="text-base font-bold">Sign in</h3>
+          <button id="close-account-btn" class="h-8 w-8 rounded-full bg-black/5 dark:bg-white/10 text-sm" aria-label="Close">✕</button>
+        </div>
+
+        <!-- Signed out -->
+        <div id="signed-out-panel" class="space-y-3">
+          <button id="google-signin-btn" type="button" class="w-full py-3 rounded-2xl card-surface text-sm font-semibold active:scale-95 transition disabled:opacity-50">Continue with Google</button>
+          <div class="flex items-center gap-3 text-xs text-[var(--muted)]">
+            <span class="h-px flex-1 bg-[var(--border)]"></span><span>or</span><span class="h-px flex-1 bg-[var(--border)]"></span>
+          </div>
+          <form id="email-form" class="space-y-3" novalidate>
+            <input id="auth-email" type="email" autocomplete="username" autocapitalize="none" placeholder="Email" aria-label="Email" class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-surfaceElevated text-base outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input id="auth-password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-surfaceElevated text-base outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button id="email-submit-btn" type="submit" class="w-full py-3 rounded-2xl bg-indigo-600 text-white text-sm font-semibold active:scale-95 transition disabled:opacity-50">Sign in</button>
+          </form>
+          <div class="flex items-center justify-between text-xs font-semibold text-indigo-500 dark:text-indigo-400">
+            <button id="auth-switch-btn" type="button" class="py-2">Create an account</button>
+            <button id="forgot-btn" type="button" class="py-2">Forgot password?</button>
+          </div>
+        </div>
+
+        <!-- Signed in -->
+        <div id="signed-in-panel" class="hidden space-y-4">
+          <div>
+            <p id="account-name" class="text-sm font-semibold break-words"></p>
+            <p id="account-email" class="text-xs text-[var(--muted)] break-all"></p>
+          </div>
+          <button id="signout-btn" type="button" class="w-full py-3 rounded-2xl card-surface text-sm font-semibold active:scale-95 transition disabled:opacity-50">Sign out</button>
+        </div>
+
+        <p id="auth-message" role="status" class="hidden text-xs"></p>
       </div>
     </div>
 
@@ -1161,6 +1200,145 @@
     rebuildDeck(true);
     switchTab('deck');
     updateTimerDisplay();
+  </script>
+
+  <!-- Firebase sign-in -->
+  <script type="module">
+    // Paste the config from Firebase console > Project settings > Your apps > Web app.
+    // These values identify the project and are safe to publish.
+    // The Sign in button stays hidden until apiKey is filled in.
+    const firebaseConfig = {
+      apiKey: '',
+      authDomain: '',
+      projectId: '',
+      appId: ''
+    };
+
+    const SDK = 'https://www.gstatic.com/firebasejs/13.5.1';
+    const $ = id => document.getElementById(id);
+    const modal = $('account-modal');
+    let creating = false;
+
+    const ERRORS = {
+      'auth/invalid-credential': 'Email or password is incorrect. If you signed up with Google, use that button.',
+      'auth/wrong-password': 'Email or password is incorrect. If you signed up with Google, use that button.',
+      'auth/user-not-found': 'Email or password is incorrect. If you signed up with Google, use that button.',
+      'auth/invalid-email': 'Enter a valid email address.',
+      'auth/missing-email': 'Enter your email address first.',
+      'auth/missing-password': 'Enter your password.',
+      'auth/email-already-in-use': 'That email already has an account. Sign in instead.',
+      'auth/weak-password': 'Use a password with at least 6 characters.',
+      'auth/user-disabled': 'This account has been disabled.',
+      'auth/too-many-requests': 'Too many attempts. Wait a few minutes and try again.',
+      'auth/network-request-failed': 'No connection. Check your internet and try again.',
+      'auth/popup-blocked': 'Your browser blocked the Google window. Allow pop-ups and try again.',
+      'auth/unauthorized-domain': 'This site is not on the Authorized domains list in Firebase yet.',
+      'auth/operation-not-allowed': 'This sign-in method is not turned on in Firebase yet.'
+    };
+    const CANCELLED = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request'];
+
+    function message(text, isError = true) {
+      const el = $('auth-message');
+      el.textContent = text;
+      el.className = `text-xs ${isError ? 'text-red-500' : 'text-[var(--muted)]'}${text ? '' : ' hidden'}`;
+    }
+
+    function setCreating(value) {
+      creating = value;
+      $('account-title').textContent = value ? 'Create account' : 'Sign in';
+      $('email-submit-btn').textContent = value ? 'Create account' : 'Sign in';
+      $('auth-switch-btn').textContent = value ? 'I have an account' : 'Create an account';
+      $('auth-password').autocomplete = value ? 'new-password' : 'current-password';
+      $('forgot-btn').classList.toggle('hidden', value);
+      message('');
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      $('auth-password').value = '';
+      message('');
+    }
+
+    function renderUser(user) {
+      $('signed-out-panel').classList.toggle('hidden', !!user);
+      $('signed-in-panel').classList.toggle('hidden', !user);
+      const btn = $('account-btn');
+      if (user) {
+        const name = user.displayName || user.email || 'Account';
+        $('account-title').textContent = 'Account';
+        $('account-name').textContent = name;
+        $('account-email').textContent = user.displayName ? (user.email || '') : '';
+        btn.textContent = [...name][0].toUpperCase();
+        btn.setAttribute('aria-label', 'Account');
+      } else {
+        setCreating(false);
+        btn.textContent = 'Sign in';
+        btn.setAttribute('aria-label', 'Sign in');
+      }
+      btn.classList.remove('hidden');
+    }
+
+    async function initAuth() {
+      const [{ initializeApp }, fb] = await Promise.all([
+        import(`${SDK}/firebase-app.js`),
+        import(`${SDK}/firebase-auth.js`)
+      ]);
+      const auth = fb.getAuth(initializeApp(firebaseConfig));
+
+      async function run(action, done) {
+        const buttons = modal.querySelectorAll('#google-signin-btn, #email-submit-btn, #auth-switch-btn, #forgot-btn, #signout-btn');
+        buttons.forEach(b => { b.disabled = true; });
+        message('');
+        try {
+          await action();
+          done();
+        } catch (err) {
+          if (!CANCELLED.includes(err.code)) {
+            console.error(err);
+            message(ERRORS[err.code] || 'Something went wrong. Please try again.');
+          }
+        } finally {
+          buttons.forEach(b => { b.disabled = false; });
+        }
+      }
+      const finish = text => () => { closeModal(); showToast(text); };
+
+      $('google-signin-btn').addEventListener('click', () =>
+        run(() => fb.signInWithPopup(auth, new fb.GoogleAuthProvider()), finish('Signed in')));
+
+      $('email-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const email = $('auth-email').value.trim();
+        const password = $('auth-password').value;
+        if (!email) return message(ERRORS['auth/missing-email']);
+        if (!password) return message(ERRORS['auth/missing-password']);
+        if (creating) run(() => fb.createUserWithEmailAndPassword(auth, email, password), finish('Account created'));
+        else run(() => fb.signInWithEmailAndPassword(auth, email, password), finish('Signed in'));
+      });
+
+      $('forgot-btn').addEventListener('click', () => {
+        const email = $('auth-email').value.trim();
+        if (!email) return message(ERRORS['auth/missing-email']);
+        const sent = () => message('If that email has an account, a reset link is on its way.', false);
+        run(async () => {
+          try { await fb.sendPasswordResetEmail(auth, email); }
+          catch (err) { if (err.code !== 'auth/user-not-found') throw err; }
+        }, sent);
+      });
+
+      $('signout-btn').addEventListener('click', () => run(() => fb.signOut(auth), finish('Signed out')));
+      fb.onAuthStateChanged(auth, renderUser);
+    }
+
+    $('account-btn').addEventListener('click', () => modal.classList.remove('hidden'));
+    $('close-account-btn').addEventListener('click', closeModal);
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+    $('auth-switch-btn').addEventListener('click', () => setCreating(!creating));
+
+    if (firebaseConfig.apiKey) {
+      // If Firebase cannot load (offline, blocked), the deck still works without sign-in.
+      initAuth().catch(err => console.error('Sign-in unavailable:', err));
+    }
   </script>
 </body>
 </html>
