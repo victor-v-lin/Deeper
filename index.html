@@ -1386,21 +1386,22 @@ const BASE_QUESTIONS = [
 
     /* ---------- tabs ---------- */
     const TABS = { cards: ['Cards', 'cards', renderCards], topics: ['Topics', 'topics', renderTopics], saved: ['Saved', 'save', renderSaved], me: ['Me', 'you', renderMe] };
-    const tab = () => { const t = location.hash.slice(1).replace(/^you$/, 'me'); return Object.hasOwn(TABS, t) ? t : 'cards'; };
-    const visit = t => { if (tab() === t) render(); else location.hash = t; };
+    // The slash keeps the address from matching a section's id, which would make the browser scroll to it.
+    const tab = () => { const t = location.hash.replace(/^#\/?/, '').replace(/^you$/, 'me'); return Object.hasOwn(TABS, t) ? t : 'cards'; };
+    const visit = t => { if (tab() === t) render(); else location.hash = '/' + t; };
     function render() {
       const now = tab();
       for (const t of Object.keys(TABS)) $('#' + t).hidden = t !== now;
-      document.querySelectorAll('.dock a').forEach(a => { if (a.hash === '#' + now) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+      document.querySelectorAll('.dock a').forEach(a => { if (a.hash === '#/' + now) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
       TABS[now][2]();
       if (now === 'me') loadAuth();
     }
-    $('#dock').innerHTML = Object.entries(TABS).map(([t, [name, glyph]]) => `<a href="#${t}">${icon(glyph)}<span>${name}</span></a>`).join('');
+    $('#dock').innerHTML = Object.entries(TABS).map(([t, [name, glyph]]) => `<a href="#/${t}">${icon(glyph)}<span>${name}</span></a>`).join('');
     // A shared link such as #q-r12 opens that card.
     function followLink() {
       const id = location.hash.match(/^#q-([\w-]+)$/)?.[1];
       if (!id) return false;
-      history.replaceState(null, '', '#cards');
+      history.replaceState(null, '', '#/cards');
       if (!byId.has(id)) return false;
       openQuestion(id);
       return true;
@@ -1415,7 +1416,9 @@ const BASE_QUESTIONS = [
     darkQuery.addEventListener('change', applyLook);
 
     applyLook();
+    if (/^#\w+$/.test(location.hash)) history.replaceState(null, '', '#/' + tab()); // Older addresses had no slash.
     if (!followLink()) render();
+    addEventListener('load', () => { $('main').scrollTop = 0; });
     persist();
     if (state.signedIn) addEventListener('load', () => setTimeout(loadAuth, 300)); // Signed-out visits never download the sign-in code.
     if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
