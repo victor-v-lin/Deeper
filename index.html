@@ -5,15 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Deeper: intentional conversations</title>
   <meta name="description" content="240 conversation starters for friends, small groups and anyone you want to know better, with and without faith questions." />
-  <meta id="themeColor" name="theme-color" content="#EDF2F3" />
+  <meta id="themeColor" name="theme-color" content="#F7F4EE" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Deeper" />
-  <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=3" />
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3" />
-  <link rel="manifest" href="manifest.webmanifest?v=3" />
-  <link rel="preload" href="fonts/hedvig.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=4" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=4" />
+  <link rel="manifest" href="manifest.webmanifest?v=4" />
   <script>
     // Set colors before the first paint so the page never flashes the wrong theme.
     (() => {
@@ -26,218 +25,275 @@
     })();
   </script>
   <style>
-    @font-face { font-family: "Hedvig"; src: url("fonts/hedvig.woff2") format("woff2"); font-display: swap; }
+/* ===== vLin shared styles. The same block is in Cedar, Altar, Deeper, Write and FirstIndex: change it in all five. Each app sets its own --accent below. ===== */
+:root {
+  --bg: #F7F4EE; --card: #FFFFFF; --soft: #EFEBE2; --text: #1D241F; --muted: #646C66;
+  --line: rgba(29,36,31,.09); --accent: #2C6A4A; --on-accent: #FFFFFF; --accent-soft: #E2EFE6;
+  --sage: #2C6A4A; --sage-soft: #E2EFE6; --gold: #8A5F0E; --gold-soft: #F8EDD3; --blue: #2F5F8F; --blue-soft: #E3EDF7; --danger: #B3362D;
+  --glass: rgba(255,255,255,.86); --shadow: 0 8px 28px rgba(40,50,42,.10);
+  --serif: ui-serif, "New York", Georgia, serif;
+  --dock-b: max(12px, calc(env(safe-area-inset-bottom) - 10px));
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #0F1411; --card: #19201B; --soft: #232C26; --text: #EFF2EC; --muted: #9FAAA1;
+  --line: rgba(239,242,236,.10); --accent: #86CBA2; --on-accent: #0D1A12; --accent-soft: #1E3327;
+  --sage: #86CBA2; --sage-soft: #1E3327; --gold: #E8BF66; --gold-soft: #332A16; --blue: #93BEE8; --blue-soft: #1B2A39; --danger: #F08A80;
+  --glass: rgba(27,35,30,.88); --shadow: 0 10px 30px rgba(0,0,0,.45);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; font-size: 100%; background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
+h1 { font-family: var(--serif); font-size: 2rem; line-height: 1.12; letter-spacing: -.02em; }
+h2 { font-size: 1.05rem; margin: 26px 2px 10px; }
+a { color: var(--accent); }
+button, input, textarea, select { font: inherit; color: inherit; }
+button, .btn { border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+button:active, .btn:active, a.row:active { transform: scale(.975); }
+button, .btn, .row, .hero { transition: transform .12s ease, background-color .2s ease; }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+::placeholder { color: var(--muted); opacity: .85; }
+svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 
-    :root {
-      --bg: #EDF2F3; --card: #FFFFFF; --soft: #DEE7E9; --text: #0C2229; --muted: #50636A;
-      --line: rgba(12,34,41,.10); --danger: #B3342F;
-      --glass: rgba(255,255,255,.82); --shadow: 0 8px 26px rgba(16,52,64,.10);
-      --accent: #176B7D; --on-accent: #FFFFFF; --accent-soft: #D3EAEA;
-      --serif: "Hedvig", ui-serif, Georgia, serif;
-      color-scheme: light;
-    }
-    :root[data-mode="christian"] { --accent: #98395A; --accent-soft: #F5DFE3; }
-    :root[data-theme="dark"] {
-      --bg: #000000; --card: #12191D; --soft: #1E282D; --text: #EAF2F3; --muted: #97A9AF;
-      --line: rgba(234,242,243,.11); --danger: #F18C84;
-      --glass: rgba(24,33,38,.82); --shadow: none;
-      --accent: #84D2D0; --on-accent: #04252B; --accent-soft: #143339;
-      color-scheme: dark;
-    }
-    :root[data-theme="dark"][data-mode="christian"] { --accent: #F2A9B8; --on-accent: #3A0F20; --accent-soft: #3B1B28; }
+/* Header: title on the left; on the first page, the app's icon and name on the right */
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; margin-bottom: 18px; }
+.sub { color: var(--muted); font-size: .95rem; }
+.brand { display: grid; justify-items: center; gap: 5px; flex-shrink: 0; font-size: .72rem; font-weight: 700; line-height: 1; color: var(--muted); }
+.logo, .appicon { display: block; width: 46px; height: 46px; border-radius: 14px; flex-shrink: 0; box-shadow: 0 0 0 1px var(--line); }
+.appicon { stroke: none; }
+.round { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--card); box-shadow: var(--shadow); flex-shrink: 0; }
 
-    /* The water column. Each question is painted by its depth; opening it shows the layer below. */
-    [data-lvl="1"] { --paint: #B9E3DF; --ink: #08323B; --under: #1C7485; --under-ink: #FFFFFF; }
-    [data-lvl="2"] { --paint: #1C7485; --ink: #FFFFFF; --under: #113A55; --under-ink: #FFFFFF; }
-    [data-lvl="3"] { --paint: #113A55; --ink: #FFFFFF; --under: #09202F; --under-ink: #FFFFFF; }
-    [data-kind="christian"][data-lvl="1"] { --paint: #F7D3CD; --ink: #4A1526; --under: #A64361; --under-ink: #FFFFFF; }
-    [data-kind="christian"][data-lvl="2"] { --paint: #A64361; --ink: #FFFFFF; --under: #4E1E44; --under-ink: #FFFFFF; }
-    [data-kind="christian"][data-lvl="3"] { --paint: #4E1E44; --ink: #FFFFFF; --under: #2A0F27; --under-ink: #FFFFFF; }
+.card { background: var(--card); border-radius: 24px; padding: 20px; box-shadow: var(--shadow); }
+.card + .card { margin-top: 12px; }
+.hero { display: block; width: 100%; text-align: left; text-decoration: none; color: var(--on-accent); background: var(--accent); border-radius: 28px; padding: 22px; box-shadow: var(--shadow); }
+.hero small { display: block; font-weight: 700; opacity: .9; font-size: .82rem; }
+.hero strong { display: block; font-family: var(--serif); font-size: 1.65rem; line-height: 1.18; margin: 6px 0 4px; overflow-wrap: anywhere; }
+.hero span { display: block; opacity: .92; font-size: .95rem; }
+.bar { height: 8px; border-radius: 99px; background: color-mix(in srgb, currentColor 22%, transparent); overflow: hidden; margin-top: 16px; }
+.bar i { display: block; height: 100%; background: currentColor; border-radius: inherit; }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    [hidden] { display: none !important; }
-    /* The page itself never scrolls; only <main> does. Browser toolbars and the keyboard then have nothing to push the dock with. */
-    html { -webkit-text-size-adjust: 100%; background: var(--bg); --dock-b: max(12px, calc(env(safe-area-inset-bottom) - 10px)); }
-    html, body { height: 100%; height: 100dvh; overflow: hidden; }
-    /* iOS can open a Home Screen app one status bar too short. Sizing the root, and only the root, by 100vh makes it grow to the real screen. */
-    @media (display-mode: standalone), (display-mode: fullscreen) { html, body { height: 100vh; overflow: visible; overscroll-behavior: none; } }
-    html[data-short] { --dock-b: 8px; } /* Still short: the window already ends above the home indicator. */
-    #app { position: fixed; inset: 0; overflow: hidden; display: flex; flex-direction: column; }
-    body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif; line-height: 1.45; -webkit-font-smoothing: antialiased; }
-    h1, h2, h3, p { margin: 0; }
-    h1, h2.title { font-family: var(--serif); font-weight: 400; font-size: 2.1rem; line-height: 1.1; letter-spacing: -.02em; }
-    h2 { font-size: 1.05rem; margin: 26px 4px 10px; }
-    button, input, textarea { font: inherit; color: inherit; }
-    button { border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; transition: transform .12s ease, background-color .2s ease, color .2s ease; }
-    button:active { transform: scale(.96); }
-    button:disabled { opacity: .45; cursor: default; }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
-    .sub { color: var(--muted); font-size: .92rem; }
+.seg { display: inline-flex; max-width: 100%; background: var(--soft); border-radius: 14px; padding: 3px; gap: 2px; }
+.seg button { min-height: 40px; min-width: 52px; padding: 0 14px; border-radius: 11px; font-size: .86rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.14); }
+:root[data-theme="dark"] .seg button[aria-pressed="true"] { background: #3A463E; }
 
-    main { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: calc(env(safe-area-inset-top) + 16px) max(18px, env(safe-area-inset-right), calc((100% - 564px) / 2)) calc(var(--dock-b) + 84px) max(18px, env(safe-area-inset-left), calc((100% - 564px) / 2)); }
-    main::-webkit-scrollbar { display: none; }
-    main > section { flex: none; width: 100%; }
-    .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; margin-bottom: 14px; }
+.row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 12px 14px; text-align: left; text-decoration: none; color: inherit; background: var(--card); border-radius: 20px; box-shadow: var(--shadow); }
+.row + .row { margin-top: 10px; }
+.grow { flex: 1; min-width: 0; }
+.row b { display: block; line-height: 1.3; }
+.row .sub { display: block; font-size: .85rem; }
+.row > svg:last-child { color: var(--muted); width: 18px; height: 18px; }
+.clip { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.badge, .avatar { width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; flex-shrink: 0; background: var(--accent-soft); color: var(--accent); }
+.badge.sage { background: var(--sage-soft); color: var(--sage); }
+.badge.gold { background: var(--gold-soft); color: var(--gold); }
+.badge.blue { background: var(--blue-soft); color: var(--blue); }
+.avatar { position: relative; overflow: hidden; border-radius: 50%; font-weight: 700; font-size: .92rem; }
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.author { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+.author > span:last-child { min-width: 0; }
+.author b, .author .sub { display: block; line-height: 1.35; }
 
-    /* Controls */
-    .seg { display: flex; background: var(--soft); border-radius: 99px; padding: 3px; gap: 2px; }
-    .seg button { flex: 1; min-height: 40px; padding: 0 15px; border-radius: 99px; font-size: .9rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
-    .seg button[aria-pressed="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.14); }
-    :root[data-theme="dark"] .seg button[aria-pressed="true"] { background: #39484F; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 20px; border-radius: 99px; background: var(--soft); font-weight: 600; color: var(--text); }
-    .btn.primary { background: var(--accent); color: var(--on-accent); }
-    .btn.danger { color: var(--danger); }
-    .wide { width: 100%; }
-    .round { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--card); box-shadow: var(--shadow); flex-shrink: 0; }
-    .round.small { width: 44px; height: 44px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-    .chip { min-height: 44px; padding: 0 16px; border-radius: 99px; background: var(--soft); font-weight: 600; font-size: .92rem; }
-    .chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.search { position: relative; margin-bottom: 12px; }
+.search svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.search input { display: block; width: 100%; min-height: 50px; border: 0; border-radius: 99px; background: var(--card); box-shadow: var(--shadow); padding: 0 18px 0 48px; font-size: max(16px, 1.05rem); -webkit-appearance: none; appearance: none; }
+.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -18px; padding: 2px 18px 8px; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex-shrink: 0; min-height: 40px; padding: 0 16px; border-radius: 99px; background: var(--soft); font-weight: 600; font-size: .9rem; color: var(--muted); }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 
-    /* Cards screen */
-    main > #cards { flex: 1 0 0; min-height: 380px; display: flex; flex-direction: column; } /* Always exactly fills the screen, so the buttons never move. */
-    #cards > * { flex: none; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand img { width: 36px; height: 36px; border-radius: 11px; }
-    #cards .head { margin-bottom: 8px; }
-    .strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
-    .filter { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; font-size: .95rem; min-width: 0; }
-    .filter span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .filter svg { width: 19px; height: 19px; color: var(--accent); }
-    .count { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    #cards > .stage { position: relative; flex: 1 1 0; min-height: 0; display: flex; }
-    .behind, .q-card { border-radius: 32px; background: var(--paint); }
-    .behind { position: absolute; inset: 0; transform: translateY(-9px) scale(.94); transform-origin: top; opacity: .55; }
-    .q-card { position: relative; flex: 1; width: 100%; display: flex; flex-direction: column; color: var(--ink); overflow: hidden; touch-action: pan-y; -webkit-user-select: none; user-select: none; will-change: transform; cursor: grab; }
-    .ghost { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-    .q-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 24px 0; font-weight: 600; font-size: .92rem; }
-    .depth { display: inline-flex; align-items: center; gap: 8px; }
-    .gauge { display: grid; gap: 3px; width: 16px; }
-    .gauge i { height: 3px; border-radius: 2px; background: currentColor; opacity: .28; }
-    .gauge i.on { opacity: 1; }
-    .q { --q: 2.05rem; flex: 1 1 0; min-height: 0; overflow: hidden auto; scrollbar-width: none; display: flex; padding: 14px 24px; font-family: var(--serif); font-size: calc(var(--q) * var(--fit, 1)); line-height: 1.17; letter-spacing: -.015em; text-wrap: pretty; }
-    .q::-webkit-scrollbar { display: none; }
-    .q > span { margin: auto 0; } /* Centered, but never cut off at the top. */
-    .under { flex: none; background: var(--under); color: var(--under-ink); border-radius: 28px 28px 0 0; }
-    .under button { width: 100%; min-height: 62px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 1.02rem; }
-    .under button:active { transform: none; }
-    .under button:focus-visible, .q-card .btn:focus-visible { outline-color: currentColor; outline-offset: -6px; }
-    .under svg { transition: transform .3s ease; }
-    .open .under svg { transform: rotate(180deg); }
-    .reveal { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .36s cubic-bezier(.22,1,.36,1), visibility .36s; }
-    .open .reveal { grid-template-rows: 1fr; visibility: visible; }
-    .reveal > div { overflow: hidden; }
-    .reveal p { padding: 2px 24px 26px; font-size: 1.16rem; line-height: 1.45; }
-    .q-card.done { padding: 28px 24px; justify-content: center; gap: 12px; cursor: default; touch-action: auto; }
-    .done h2 { font-family: var(--serif); font-weight: 400; font-size: 2.05rem; line-height: 1.15; margin: 0; }
-    .done .btn { background: var(--under); color: var(--under-ink); margin-top: 10px; }
-    .done .btn + .btn { background: transparent; color: inherit; margin-top: 0; }
-    .controls { display: flex; align-items: center; gap: 9px; margin-top: 14px; }
-    .controls .btn { flex: 1; min-height: 52px; padding: 0 12px; }
-    #saveBtn[aria-pressed="true"] { color: var(--accent); }
-    #saveBtn[aria-pressed="true"] svg, .on-saved svg { fill: currentColor; }
-    #timerBtn { font-weight: 700; font-size: .86rem; font-variant-numeric: tabular-nums; }
-    #timerBtn.running { background: var(--accent-soft); color: var(--accent); }
-    #timerBtn.over { background: var(--accent); color: var(--on-accent); animation: pulse 1s ease-in-out infinite; }
-    @keyframes pulse { 50% { transform: scale(1.09); } }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 6px 20px; line-height: 1.3; border-radius: 99px; background: var(--soft); font-weight: 600; text-align: center; text-decoration: none; color: var(--text); }
+.btn.primary { background: var(--accent); color: var(--on-accent); }
+.btn.danger { color: var(--danger); }
+.btn.small { min-height: 46px; padding: 4px 16px; font-size: .92rem; }
+.btn.wide { width: 100%; }
+.link { min-height: 44px; padding: 0 10px; color: var(--accent); font-weight: 600; font-size: .95rem; }
+.pair { display: flex; gap: 10px; } .pair .btn { flex: 1; }
+.stack > * + * { margin-top: 10px; }
+.hint { font-size: .85rem; color: var(--muted); margin: 10px 4px 0; }
+.notice { background: var(--gold-soft); color: var(--text); border-radius: 20px; padding: 14px 16px; font-size: .92rem; margin-bottom: 14px; }
+.empty { text-align: center; color: var(--muted); padding: 34px 20px; }
+.empty svg { width: 36px; height: 36px; margin-bottom: 8px; }
+details.card { padding: 0; }
+summary { list-style: none; cursor: pointer; min-height: 58px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; }
+summary::-webkit-details-marker { display: none; }
+details[open] > summary svg { transform: rotate(180deg); }
+.more { padding: 0 20px 20px; }
 
-    /* Lists */
-    .row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 70px; padding: 12px 14px; text-align: left; background: var(--card); border-radius: 22px; box-shadow: var(--shadow); }
-    .row + .row { margin-top: 10px; }
-    .grow { flex: 1; min-width: 0; }
-    .row b { display: block; line-height: 1.3; overflow-wrap: anywhere; }
-    .row .sub { display: block; font-size: .86rem; }
-    a.row { color: inherit; text-decoration: none; }
-    .row > svg { color: var(--muted); width: 18px; height: 18px; }
-    .badge { width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; flex-shrink: 0; background: var(--accent-soft); color: var(--accent); }
-    .badge.app svg { width: 46px; height: 46px; stroke-width: 0; }
-    .item { display: flex; align-items: stretch; background: var(--card); border-radius: 22px; box-shadow: var(--shadow); overflow: hidden; }
-    .item + .item { margin-top: 10px; }
-    .item::before { content: ""; width: 8px; background: var(--paint); flex-shrink: 0; }
-    .item .open-q { flex: 1; min-width: 0; text-align: left; padding: 15px 4px 15px 15px; }
-    .item .open-q:active { transform: none; opacity: .6; }
-    .item b { display: block; font-weight: 600; line-height: 1.35; margin-bottom: 4px; overflow-wrap: anywhere; }
-    .item .sub { font-size: .84rem; overflow-wrap: anywhere; }
-    .item .act { width: 52px; display: grid; place-items: center; color: var(--muted); flex-shrink: 0; }
-    .item .act.on-saved { color: var(--accent); }
-    .search { position: relative; margin-bottom: 14px; }
-    .search svg { position: absolute; left: 17px; top: 14px; color: var(--muted); pointer-events: none; }
-    .search input { width: 100%; min-height: 50px; border: 0; border-radius: 99px; background: var(--card); box-shadow: var(--shadow); padding: 0 18px 0 49px; font-size: max(16px, 1.02rem); -webkit-appearance: none; appearance: none; }
-    ::placeholder { color: var(--muted); opacity: 1; }
-    .empty { text-align: center; color: var(--muted); padding: 44px 22px; }
-    .empty svg { width: 34px; height: 34px; color: var(--accent); margin-bottom: 10px; }
-    .empty b { display: block; color: var(--text); font-size: 1.08rem; margin-bottom: 4px; }
-    .empty .btn { margin-top: 18px; }
-    .note { color: var(--muted); font-size: .86rem; margin: 12px 4px 0; }
-    .foot { display: flex; align-items: center; justify-content: center; gap: 9px; margin: 30px 0 6px; color: var(--muted); font-size: .86rem; }
-    .foot img { width: 26px; height: 26px; border-radius: 8px; }
-    .sync { display: flex; align-items: center; gap: 7px; }
-    .sync svg { width: 17px; height: 17px; color: var(--accent); }
-    .panel { background: var(--card); border-radius: 26px; padding: 18px; box-shadow: var(--shadow); }
-    .setting { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; }
-    .setting + .setting { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
-    .stack > * + * { margin-top: 12px; }
-    .pair { display: flex; gap: 10px; }
-    .pair > * { flex: 1; padding: 0 12px; }
-    .break { overflow-wrap: anywhere; }
+/* Me */
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.stats div { background: var(--card); border-radius: 20px; box-shadow: var(--shadow); text-align: center; padding: 14px 6px; }
+.stats b { display: block; font-size: min(1.5rem, 6.2vw); font-family: var(--serif); }
+.stats span { display: block; font-size: .8rem; color: var(--muted); }
+.setting { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; min-height: 52px; }
+.setting + .setting { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
+.ready { display: flex; align-items: center; gap: 6px; color: var(--sage); font-weight: 600; font-size: .92rem; }
+.ready svg { width: 18px; height: 18px; animation: pop .3s ease; }
+@keyframes pop { from { transform: scale(.3); opacity: 0; } }
+.card.about { margin-top: 26px; }
+.foot { display: flex; align-items: center; justify-content: center; gap: 9px; margin: 28px 0 4px; color: var(--muted); font-size: .85rem; }
+.foot .logo { width: 26px; height: 26px; border-radius: 8px; }
 
-    /* Dock */
-    .dock { position: absolute; z-index: 20; left: 50%; transform: translateX(-50%); bottom: var(--dock-b); width: min(calc(100% - 28px), 420px); display: flex; gap: 4px; padding: 7px; border-radius: 34px; background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); border: 1px solid var(--line); box-shadow: var(--shadow); }
-    .dock a { flex: 1; min-height: 54px; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: var(--muted); font-size: .7rem; font-weight: 600; transition: background-color .2s ease, color .2s ease; }
-    .dock a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); }
+/* Forms */
+textarea { display: block; width: 100%; min-height: 110px; resize: vertical; border: 0; border-radius: 16px; background: var(--soft); padding: 14px; font-size: max(16px, 1.05rem); line-height: 1.5; }
+.google { background: var(--card); box-shadow: var(--shadow); }
+.google svg { stroke: none; }
+.or { text-align: center; color: var(--muted); margin: 14px 0; }
+.field { display: block; font-size: .9rem; font-weight: 600; }
+.field input, .field textarea { display: block; width: 100%; margin-top: 6px; border: 0; border-radius: 16px; background: var(--soft); font-size: max(16px, 1.05rem); font-weight: 400; }
+.field input { min-height: 50px; padding: 0 14px; }
+.error { color: var(--danger); font-size: .9rem; }
+.error:empty { display: none; }
+.swaps { display: flex; flex-direction: column; align-items: center; margin-top: 10px; }
 
-    /* Out of the way while the on-screen keyboard is up. */
-    /* It waits a moment before returning, so it never lands under a finger that is tapping a result. */
-    @media (pointer: coarse) { .dock { transition: visibility 0s .4s !important; } main:has(#search:focus) ~ .dock { visibility: hidden; transition-delay: 0s !important; } }
+/* Bottom bar */
+.dock { position: fixed; z-index: 20; left: 50%; transform: translateX(-50%); bottom: var(--dock-b); width: min(calc(100% - 24px), 440px); display: flex; align-items: center; gap: 4px; padding: 7px; border-radius: 34px; background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.dock a { position: relative; flex: 1; min-width: 0; min-height: 54px; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: var(--muted); font-size: min(.7rem, 3.1vw); font-weight: 600; }
+.dock a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); }
+.dock .main { flex: 1; min-height: 54px; border-radius: 27px; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: min(1rem, 4.4vw); white-space: nowrap; }
+/* Out of the way while typing. It waits a moment before returning, so it never lands under a finger. */
+@media (pointer: coarse) {
+  .dock { transition: visibility 0s .3s; }
+  body:has(:is(textarea, [contenteditable], input:not([type="range"], [type="checkbox"], [type="radio"], [type="file"])):focus) .dock { visibility: hidden; transition-delay: 0s; }
+}
 
-    /* Sheets */
-    dialog { position: fixed; inset: auto 0 0; width: 100%; max-width: 600px; max-height: 90dvh; margin: 0 auto; padding: 0; border: 0; border-radius: 32px 32px 0 0; background: var(--bg); color: var(--text); overflow-y: auto; overscroll-behavior: contain; }
-    :root[data-theme="dark"] dialog { background: #0D1316; }
-    dialog::backdrop { background: rgba(4,16,21,.55); }
-    dialog[open] { animation: rise .3s cubic-bezier(.22,1,.36,1); }
-    @keyframes rise { from { transform: translateY(100%); } }
-    .sheet { padding: 20px 20px calc(env(safe-area-inset-bottom) + 22px); }
-    .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-    .sheet-head h2 { font-family: var(--serif); font-weight: 400; font-size: 1.7rem; line-height: 1.15; margin: 0; }
-    .label { display: block; font-size: .9rem; font-weight: 600; margin-bottom: 7px; }
-    .sheet .seg button { padding: 0 6px; }
-    .field { display: block; }
-    .field input, .field textarea { display: block; width: 100%; border: 0; border-radius: 18px; background: var(--card); padding: 13px 15px; font-size: max(16px, 1.02rem); line-height: 1.4; resize: none; -webkit-appearance: none; appearance: none; }
-    :root[data-theme="dark"] .field input, :root[data-theme="dark"] .field textarea { background: var(--soft); }
-    .error { color: var(--danger); font-size: .92rem; }
-    .error.ok { color: var(--accent); }
-    .error:empty { display: none; }
-    .or { text-align: center; color: var(--muted); }
-    .link { min-height: 44px; padding: 0 6px; color: var(--accent); font-weight: 600; font-size: .93rem; }
-    .links { display: flex; justify-content: space-between; flex-wrap: wrap; }
-    .clock { font-family: var(--serif); font-size: 4.6rem; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; padding: 10px 0 8px; }
+/* Sheets */
+dialog { position: fixed; inset: auto 0 0; width: 100%; max-width: 600px; max-height: 88dvh; margin: 0 auto; padding: 0; border: 0; border-radius: 28px 28px 0 0; background: var(--bg); color: inherit; overflow: hidden; }
+dialog[open] { display: flex; flex-direction: column; animation: sheet .24s ease; }
+dialog::backdrop { background: rgba(0,0,0,.42); }
+@keyframes sheet { from { transform: translateY(40px); opacity: 0; } }
+html:has(dialog[open]) { overflow: hidden; }
+.sheethead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px 10px; }
+.sheethead h2 { margin: 0; font-family: var(--serif); font-size: 1.35rem; outline: 0; }
+.sheetbody { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 18px calc(env(safe-area-inset-bottom) + 24px); }
 
-    .toast { position: absolute; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(var(--dock-b) + 82px); display: flex; align-items: center; gap: 14px; max-width: calc(100% - 36px); min-height: 44px; background: var(--text); color: var(--bg); padding: 0 18px; border-radius: 99px; font-size: .92rem; font-weight: 600; white-space: nowrap; }
-    .toast button { min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+.toast { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(var(--dock-b) + 84px); width: max-content; max-width: calc(100% - 36px); background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 22px; font-size: .9rem; font-weight: 600; text-align: center; }
+.enter { animation: enter .22s ease both; }
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
+/* ===== end of vLin shared styles ===== */
+/* Deeper */
+:root { --accent: #176B7D; --accent-soft: #D3EAEA; }
+:root[data-mode="christian"] { --accent: #98395A; --accent-soft: #F5DFE3; }
+:root[data-theme="dark"] { --accent: #84D2D0; --on-accent: #04252B; --accent-soft: #143339; }
+:root[data-theme="dark"][data-mode="christian"] { --accent: #F2A9B8; --on-accent: #3A0F20; --accent-soft: #3B1B28; }
 
-    @media (max-height: 600px) { .q { padding: 6px 20px; } .q-top { padding: 14px 20px 0; } .under button { min-height: 44px; padding: 0 20px; } .reveal p { padding: 0 20px 14px; font-size: 1rem; line-height: 1.35; } .strip { margin-bottom: 12px; } #cards .head { margin-bottom: 2px; } }
-    @media (min-width: 700px) and (min-height: 700px) {
-      .q { --q: 2.6rem; }
-      dialog { inset: 0; margin: auto; height: fit-content; border-radius: 32px; }
-      @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
-    }
-    /* A phone on its side: the dock becomes a rail and the buttons sit beside the card. */
-    @media (max-height: 500px) and (min-width: 560px) {
-      .dock { left: max(10px, env(safe-area-inset-left)); bottom: auto; top: 50%; transform: translateY(-50%); flex-direction: column; width: 78px; }
-      .dock a { flex: none; min-height: 52px; }
-      main { padding: 12px max(18px, env(safe-area-inset-right)) max(12px, calc(env(safe-area-inset-bottom) - 6px)) calc(max(10px, env(safe-area-inset-left)) + 98px); }
-      main > #cards { min-height: 260px; display: grid; grid-template: auto 1fr / minmax(0, 1fr) auto; gap: 14px 16px; }
-      #cards > .head { grid-area: 1 / 1; margin: 0; }
-      #cards > .strip { grid-area: 1 / 2; margin: 0; max-width: 240px; }
-      #cards > .stage { grid-area: 2 / 1; }
-      #cards > .controls { grid-area: 2 / 2; margin: 0; display: grid; grid-template-columns: 1fr 1fr; align-content: center; justify-items: center; gap: 12px; width: 150px; justify-self: end; }
-      .controls .btn { grid-column: 1 / -1; width: 100%; }
-      .q { --q: 1.7rem; }
-      .toast { bottom: 14px; }
-    }
-    @media (max-width: 350px) { .seg button { padding: 0 11px; } h1 { font-size: 1.75rem; } .controls { gap: 6px; } .brand img { display: none; } .round { width: 48px; height: 48px; } }
-    @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
+/* The water column. Each question is painted by its depth; opening it shows the layer below. */
+[data-lvl="1"] { --paint: #B9E3DF; --ink: #08323B; --under: #1C7485; --under-ink: #FFFFFF; }
+[data-lvl="2"] { --paint: #1C7485; --ink: #FFFFFF; --under: #113A55; --under-ink: #FFFFFF; }
+[data-lvl="3"] { --paint: #113A55; --ink: #FFFFFF; --under: #09202F; --under-ink: #FFFFFF; }
+[data-kind="christian"][data-lvl="1"] { --paint: #F7D3CD; --ink: #4A1526; --under: #A64361; --under-ink: #FFFFFF; }
+[data-kind="christian"][data-lvl="2"] { --paint: #A64361; --ink: #FFFFFF; --under: #4E1E44; --under-ink: #FFFFFF; }
+[data-kind="christian"][data-lvl="3"] { --paint: #4E1E44; --ink: #FFFFFF; --under: #2A0F27; --under-ink: #FFFFFF; }
+
+/* The page itself never scrolls; only <main> does. Browser toolbars and the keyboard then have nothing to push the dock with. */
+html, body { height: 100%; height: 100dvh; overflow: hidden; }
+/* iOS can open a Home Screen app one status bar too short. Sizing the root, and only the root, by 100vh makes it grow to the real screen. */
+@media (display-mode: standalone), (display-mode: fullscreen) { html, body { height: 100vh; overflow: visible; overscroll-behavior: none; } }
+html[data-short] { --dock-b: 8px; } /* Still short: the window already ends above the home indicator. */
+#app { position: fixed; inset: 0; overflow: hidden; display: flex; flex-direction: column; }
+.dock, .toast { position: absolute; }
+main { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: calc(env(safe-area-inset-top) + 18px) max(18px, env(safe-area-inset-right), calc((100% - 564px) / 2)) calc(var(--dock-b) + 84px) max(18px, env(safe-area-inset-left), calc((100% - 564px) / 2)); }
+main::-webkit-scrollbar { display: none; }
+main > section { flex: none; width: 100%; }
+#me, #topics, #saved { padding-bottom: 18px; }
+
+/* Cards screen */
+main > #cards { flex: 1 0 0; min-height: 350px; display: flex; flex-direction: column; } /* Always exactly fills the screen, so the buttons never move. */
+#cards > * { flex: none; }
+#cards .head { margin-bottom: 12px; }
+.strip { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 20px; }
+.strip .seg { flex-shrink: 0; }
+.filter { display: inline-flex; align-items: center; gap: 9px; min-height: 46px; text-align: left; font-weight: 600; font-size: .92rem; line-height: 1.25; min-width: 0; }
+.filter span { min-width: 0; }
+.filter b, .filter small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.filter small { font-size: .8rem; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.filter svg { color: var(--accent); }
+#cards > .stage { position: relative; flex: 1 1 0; min-height: 0; display: flex; }
+.behind, .q-card { border-radius: 28px; background: var(--paint); }
+.behind { position: absolute; inset: 0; transform: translateY(-9px) scale(.94); transform-origin: top; opacity: .55; }
+.q-card { position: relative; flex: 1; width: 100%; display: flex; flex-direction: column; color: var(--ink); overflow: hidden; touch-action: pan-y; -webkit-user-select: none; user-select: none; will-change: transform; cursor: grab; }
+.ghost { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.q-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 22px 0; font-weight: 600; font-size: .92rem; }
+.depth { display: inline-flex; align-items: center; gap: 8px; }
+.gauge { display: grid; gap: 3px; width: 16px; }
+.gauge i { height: 3px; border-radius: 2px; background: currentColor; opacity: .28; }
+.gauge i.on { opacity: 1; }
+.q { --q: 2rem; flex: 1 1 0; min-height: 0; overflow: hidden auto; scrollbar-width: none; display: flex; padding: 14px 22px; font-family: var(--serif); font-weight: 700; font-size: calc(var(--q) * var(--fit, 1)); line-height: 1.18; letter-spacing: -.02em; text-wrap: pretty; }
+.q::-webkit-scrollbar { display: none; }
+.q > span { margin: auto 0; } /* Centered, but never cut off at the top. */
+.under { flex: none; background: var(--under); color: var(--under-ink); border-radius: 28px 28px 0 0; }
+.under button { width: 100%; min-height: 60px; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
+.under button:active { transform: none; }
+.under button:focus-visible, .q-card .btn:focus-visible { outline-color: currentColor; outline-offset: -6px; }
+.under svg { transition: transform .3s ease; }
+.open .under svg { transform: rotate(180deg); }
+.reveal { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .36s cubic-bezier(.22,1,.36,1), visibility .36s; }
+.open .reveal { grid-template-rows: 1fr; visibility: visible; }
+.reveal > div { overflow: hidden; }
+.reveal p { padding: 2px 22px 24px; font-size: 1.08rem; line-height: 1.5; }
+.q-card.done { padding: 28px 22px; justify-content: center; gap: 12px; cursor: default; touch-action: auto; }
+.done h2 { font-family: var(--serif); font-size: 1.65rem; line-height: 1.18; margin: 0; }
+.done .btn { background: var(--under); color: var(--under-ink); margin-top: 10px; }
+.done .btn + .btn { background: transparent; color: inherit; margin-top: 0; }
+.controls { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.controls .btn { flex: 1; padding: 0 12px; }
+#saveBtn[aria-pressed="true"] { color: var(--accent); }
+#saveBtn[aria-pressed="true"] svg, .on-saved svg { fill: currentColor; }
+#timerBtn { font-weight: 700; font-size: .82rem; font-variant-numeric: tabular-nums; }
+#timerBtn.running { background: var(--accent-soft); color: var(--accent); }
+#timerBtn.over { background: var(--accent); color: var(--on-accent); animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.09); } }
+
+/* Lists */
+.item { display: flex; align-items: stretch; background: var(--card); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; }
+.item + .item { margin-top: 10px; }
+.item::before { content: ""; width: 8px; background: var(--paint); flex-shrink: 0; }
+.item .open-q { flex: 1; min-width: 0; text-align: left; padding: 14px 4px 14px 14px; }
+.item .open-q:active { transform: none; opacity: .6; }
+.item b { display: block; line-height: 1.35; margin-bottom: 4px; overflow-wrap: anywhere; }
+.item .sub { font-size: .85rem; overflow-wrap: anywhere; }
+.item .act { width: 52px; display: grid; place-items: center; color: var(--muted); flex-shrink: 0; }
+.item .act.on-saved { color: var(--accent); }
+.empty b { display: block; color: var(--text); }
+.empty .btn { margin-top: 18px; }
+.empty .btn svg { width: 22px; height: 22px; margin: 0; }
+.break { overflow-wrap: anywhere; }
+
+/* Sheets */
+.sheetbody .seg { display: flex; } .sheetbody .seg button { flex: 1; min-width: 0; padding: 0 6px; }
+.sheetbody form:not(.card) .field input, .sheetbody .field textarea { background: var(--card); }
+.sheetbody .field textarea { min-height: 0; resize: none; }
+.sheetbody .stack > * + * { margin-top: 14px; }
+.sheetbody .chips { flex-wrap: wrap; margin: 0; padding: 0; }
+.label { display: block; font-size: .9rem; font-weight: 600; margin-bottom: 8px; }
+.error.ok { color: var(--sage); }
+.clock { font-family: var(--serif); font-weight: 700; font-size: 4.4rem; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; padding: 10px 0 8px; }
+.toast:has(button) { display: flex; align-items: center; gap: 14px; padding: 0 18px; }
+.toast button { min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-height: 600px) { .q { padding: 6px 20px; } .q-top { padding: 14px 20px 0; } .under button { min-height: 44px; padding: 0 20px; } .reveal p { padding: 0 20px 14px; font-size: 1rem; line-height: 1.35; } .strip { margin-bottom: 14px; } #cards .head { margin-bottom: 4px; } }
+@media (min-width: 700px) and (min-height: 700px) { .q { --q: 2.6rem; } }
+/* A phone on its side: the dock becomes a rail and the buttons sit beside the card. */
+@media (max-height: 500px) and (min-width: 560px) {
+  .dock { left: max(10px, env(safe-area-inset-left)); bottom: auto; top: 50%; transform: translateY(-50%); flex-direction: column; width: 78px; }
+  .dock a { flex: none; width: 100%; min-height: 52px; }
+  main { padding: 12px max(18px, env(safe-area-inset-right)) max(12px, calc(env(safe-area-inset-bottom) - 6px)) calc(max(10px, env(safe-area-inset-left)) + 98px); }
+  main > #cards { min-height: 260px; display: grid; grid-template: auto auto 1fr / minmax(0, 1fr) auto; gap: 8px 16px; }
+  #cards > .head { grid-area: 1 / 1 / 2 / 3; margin: 0; }
+  #cards > .strip { grid-area: 2 / 1 / 3 / 3; margin: 0 0 6px; }
+  #cards > .stage { grid-area: 3 / 1; }
+  #cards > .controls { grid-area: 3 / 2; margin: 0; display: grid; grid-template-columns: 1fr 1fr; align-content: center; justify-items: center; gap: 10px; width: 130px; }
+  #cards .brand { display: flex; align-items: center; } #cards .head .sub { display: none; } #cards .head .logo { width: 34px; height: 34px; border-radius: 10px; }
+  .controls .btn { grid-column: 1 / -1; width: 100%; }
+  .q { --q: 1.6rem; }
+  .toast { bottom: 14px; }
+}
+@media (max-width: 350px) { .strip .seg button { padding: 0 9px; min-width: 0; } .controls { gap: 6px; } }
   </style>
 </head>
 <body>
@@ -539,28 +595,28 @@ const BASE_QUESTIONS = [
     const PATHS = {
       cards: '<rect x="4" y="7.500" width="12" height="13.500" rx="3"/><path d="M8.500 3.500H17a3 3 0 0 1 3 3V16"/>',
       topics: '<path d="M12 3.500l8.500 4.500L12 12.500 3.500 8z"/><path d="M3.500 12.200l8.500 4.500 8.500-4.500M3.500 16.200l8.500 4.500 8.500-4.500"/>',
-      save: '<path d="M18 20.500l-6-4.300-6 4.300V6a2.500 2.500 0 0 1 2.500-2.500h7A2.500 2.500 0 0 1 18 6z"/>',
-      you: '<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-3.800 3.700-5.500 7.500-5.500s6.700 1.700 7.500 5.500"/>',
+      save: '<path d="M18 21l-6-4.5L6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/>',
+      you: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
       filter: '<path d="M4 7h16M7 12h10M10 17h4"/>',
       back: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>', down: '<path d="M6 9l6 6 6-6"/>',
-      share: '<path d="M12 15V3.500M8 7l4-3.500L16 7"/><path d="M6 11.500v6.500a2.500 2.500 0 0 0 2.500 2.500h7A2.500 2.500 0 0 0 18 18v-6.500"/>',
+      share: '<path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/>',
       timer: '<circle cx="12" cy="13.500" r="7.500"/><path d="M12 9.500v4l2.500 1.500M9.500 2.500h5"/>',
       search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
       plus: '<path d="M12 5v14M5 12h14"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
-      check: '<path d="M20 6.500L9.500 17 4 11.500"/>', out: '<path d="M8 16L18 6M9 6h9v9"/>',
-      edit: '<path d="M4 20h4L19 9a2.800 2.800 0 0 0-4-4L4 16z"/>',
+      check: '<path d="M20 6L9 17l-5-5"/>', out: '<path d="M8 16L18 6M9 6h9v9"/>',
+      edit: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
       roots: '<path d="M12 3v9M12 12c0 4-3 4-6 8M12 12c0 4 3 4 6 8M12 12v9M8 6l4 3 4-3"/>',
-      compass: '<circle cx="12" cy="12" r="8.500"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/>',
+      compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
       pair: '<circle cx="9" cy="12" r="5.500"/><circle cx="15" cy="12" r="5.500"/>',
       flag: '<path d="M6 21V4M6 5h12l-2.500 4L18 13H6"/>',
       sprout: '<path d="M12 21v-9M12 14c0-4-3-6-8-6 0 4 3 6 8 6zM12 11c0-4 3-6 8-6 0 4-3 6-8 6z"/>',
       smile: '<circle cx="12" cy="12" r="8.500"/><path d="M8.500 14c1.800 2.300 5.200 2.300 7 0M9 9.500h.01M15 9.500h.01"/>',
       path: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.500 3.500 0 0 0 0-7H9a3.500 3.500 0 0 1 0-7h7"/>',
-      book: '<path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500V20"/>',
+      book: '<path d="M12 6c-2-1.6-5-2-9-1.5V19c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V4.5c-4-.5-7 0-9 1.5z"/><path d="M12 6v14"/>',
       heart: '<path d="M12 20s-8-5-8-11a4.500 4.500 0 0 1 8-2.800A4.500 4.500 0 0 1 20 9c0 6-8 11-8 11z"/>',
       lamp: '<path d="M9 18h6M10 21h4M8.500 15A6.500 6.500 0 1 1 15.500 15c-.6.500-.8 1.700-.8 3H9.300c0-1.300-.2-2.500-.8-3z"/>',
       group: '<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 19.500c.6-3.300 3-5 6.500-5s5.900 1.700 6.500 5M16 5.300a3.500 3.500 0 0 1 0 6.400M18 14.900c2 .7 3.200 2.300 3.500 4.600"/>',
-      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v1.500M12 19.500V21M3 12h1.500M19.500 12H21M5.600 5.600l1 1M17.400 17.400l1 1M5.600 18.400l1-1M17.400 6.600l1-1"/>'
+      sun: '<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>'
     };
     const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${PATHS[name]}</svg>`;
     const TOPIC_ICONS = {
@@ -568,10 +624,24 @@ const BASE_QUESTIONS = [
       'Faith Journey': 'path', 'Scripture & Prayer': 'book', 'Grace & Forgiveness': 'heart', 'Calling & Purpose': 'lamp', 'Community': 'group', 'Gratitude & Joy': 'sun'
     };
 
-    const FAMILY = [
-      { name: 'Altar', bg: '#161513', mark: '<g transform="translate(48 56) scale(13)" fill="none" stroke="#d19e6a" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4.500C14.200 7.200 12.800 9.200 12.800 11.400a3.200 3.200 0 0 0 6.400 0C19.200 9.200 17.800 7.200 16 4.500zM7.500 18.500h17M10 18.500v7M22 18.500v7M6.500 25.500h19"/></g>', url: 'https://victor-v-lin.github.io/Altar/', about: 'Pray with friends and family' },
-      { name: 'Cedar', bg: '#2C6A4A', mark: '<path fill="#F6E2B3" stroke="#F6E2B3" stroke-width="10" stroke-linejoin="round" d="M256 92l56 76H200zM220 168h72l66 82H154zM196 250h120l78 84H118zM236 334h40v86h-40z"/>', url: 'https://victor-v-lin.github.io/Cedar/', about: 'Short, easy Bible stories' }
-    ];
+/* ===== vLin shared: the same block in every app. The pictures are the real app icons. ===== */
+const VLIN_APPS = [
+  { name: 'Cedar', about: 'Easy Bible stories and the whole Bible', icon: '<rect width="512" height="512" fill="#2C6A4A"/><path fill="#F6E2B3" stroke="#F6E2B3" stroke-width="10" stroke-linejoin="round" d="M256 92l56 76H200zM220 168h72l66 82H154zM196 250h120l78 84H118zM236 334h40v86h-40z"/>' },
+  { name: 'Altar', about: 'Pray with friends and family', icon: '<rect width="512" height="512" fill="#8F5A2E"/><g transform="translate(48 56) scale(13)" fill="none" stroke="#FBEBD3" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4.5C14.2 7.2 12.8 9.2 12.8 11.4a3.2 3.2 0 0 0 6.4 0C19.2 9.2 17.8 7.2 16 4.5zM7.5 18.5h17M10 18.5v7M22 18.5v7M6.5 25.5h19"/></g>' },
+  { name: 'Deeper', about: 'Conversation starters that go deeper', icon: '<rect width="512" height="512" fill="#176B7D"/><path fill="#F6E2B3" stroke="#F6E2B3" stroke-width="10" stroke-linejoin="round" d="M178 116h156a66 66 0 0 1 66 66v106a66 66 0 0 1-66 66h-44l-34 50-34-50h-44a66 66 0 0 1-66-66V182a66 66 0 0 1 66-66z"/><path fill="none" stroke="#176B7D" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" d="M196 210l60 60 60-60"/>' },
+  { name: 'Write', about: 'A quiet, fast place for your notes', icon: '<rect width="512" height="512" fill="#0b0b0d"/><g transform="scale(2.8445)" fill="none" stroke-width="20" stroke-linecap="round"><path d="M38 62 60 126" stroke="#22376f"/><path d="M60 126 88 74" stroke="#34549f"/><path d="M88 74 112 126" stroke="#4a73d6"/><path d="M112 126 142 48" stroke="#7299ff"/></g>' },
+  { name: 'FirstIndex', about: 'Learn investing from the very beginning', icon: '<rect width="512" height="512" fill="#0b0b0d"/><g transform="scale(2.8445)" fill="#30d158"><rect x="42" y="102" width="24" height="40" rx="12" opacity=".35"/><rect x="78" y="72" width="24" height="70" rx="12" opacity=".65"/><rect x="114" y="38" width="24" height="104" rx="12"/></g>' }
+].map(a => ({ ...a, url: `https://victor-v-lin.github.io/${a.name}/` }));
+const appIcon = a => `<svg class="appicon" viewBox="0 0 512 512" aria-hidden="true">${a.icon}</svg>`;
+const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 12 ? 'Good morning' : h >= 12 && h < 17 ? 'Good afternoon' : 'Good evening'; };
+/* ===== end of vLin shared ===== */
+    const GOOGLE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+    const avatar = (name, photo) => {
+      const letters = String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => [...w][0] || '').join('').toUpperCase();
+      return `<span class="avatar" aria-hidden="true">${esc(letters)}${/^https:\/\//.test(photo || '') ? `<img src="${esc(photo)}" alt="" referrerpolicy="no-referrer" />` : ''}</span>`;
+    };
+    // A photo that fails to load gives way to the initials underneath.
+    document.addEventListener('error', e => { if (e.target.closest?.('.avatar')) e.target.remove(); }, true);
 
     /* ---------- state ---------- */
     // Everything loaded from storage or a backup file passes through here, so odd data cannot break the app.
@@ -740,8 +810,8 @@ const BASE_QUESTIONS = [
       const dark = state.theme === 'dark' || (state.theme === 'auto' && darkQuery.matches);
       root.dataset.theme = dark ? 'dark' : 'light';
       root.dataset.mode = state.mode;
-      root.style.fontSize = { s: '92%', m: '', l: '114%' }[state.size];
-      $('#themeColor').content = dark ? '#000000' : '#EDF2F3';
+      root.style.fontSize = { s: '92%', m: '100%', l: '115%' }[state.size];
+      $('#themeColor').content = dark ? '#0F1411' : '#F7F4EE';
     }
 
     /* ---------- cards ---------- */
@@ -783,10 +853,10 @@ const BASE_QUESTIONS = [
       const q = current();
       const upNext = byId.get(d.order[d.index + 1]);
       $('#cards').innerHTML = `
-        <header class="head"><div class="brand"><img src="icons/icon.svg?v=3" alt="" width="36" height="36" /><h1>Deeper</h1></div>${modeSeg()}</header>
+        <header class="head"><div><h1 id="hello">${greeting()}</h1><p class="sub">One question at a time.</p></div><div class="brand"><img class="logo" src="icons/icon.svg?v=4" alt="" width="46" height="46" />Deeper</div></header>
         <div class="strip">
-          <button type="button" class="filter" data-action="filters" aria-label="Choose topic and depth. Now showing ${esc(filterName(d))}">${icon('filter')}<span>${esc(filterName(d))}</span></button>
-          <span class="count">${q ? `${d.index + 1} of ${d.order.length}` : ''}</span>
+          ${modeSeg()}
+          <button type="button" class="filter" data-action="filters" aria-label="Choose topic and depth. Now showing ${esc(filterName(d))}">${icon('filter')}<span><b>${esc(filterName(d))}</b><small>${q ? `${d.index + 1} of ${d.order.length}` : 'Finished'}</small></span></button>
         </div>
         <div class="stage">${upNext ? `<div class="behind" ${paint(upNext)}></div>` : ''}${q ? cardHtml(q) : doneHtml(d)}</div>
         <div class="controls">
@@ -951,7 +1021,7 @@ const BASE_QUESTIONS = [
     }
     function renderTopics() {
       $('#topics').innerHTML = `
-        <header class="head"><h1>Topics</h1></header>
+        <header class="head"><div><h1>Topics</h1><p class="sub">${BASE_QUESTIONS.length} questions to explore</p></div></header>
         <div class="search">${icon('search')}<input id="search" type="search" placeholder="Search all questions" aria-label="Search all questions" autocomplete="off" enterkeyhint="search" value="${esc(query)}" /></div>
         <div id="topicsBody">${topicsBody()}</div>`;
     }
@@ -962,10 +1032,10 @@ const BASE_QUESTIONS = [
       const mine = shelf === 'mine';
       const list = mine ? state.customQuestions : state.favorites.map(id => byId.get(id)).filter(Boolean).reverse();
       const empty = mine
-        ? `<div class="empty">${icon('edit')}<b>Write your own question</b>Add one you’ve been meaning to ask. It joins the deck right away.<br /><button type="button" class="btn primary" data-action="add">Write a question</button></div>`
+        ? `<div class="empty">${icon('edit')}<b>Write your own question</b>Add one you’ve been meaning to ask. It joins the deck right away.<br /><button type="button" class="btn primary" data-action="add">${icon('plus')} Write a question</button></div>`
         : `<div class="empty">${icon('save')}<b>No saved questions yet</b>Tap the bookmark under a card to keep it here.<br /><button type="button" class="btn primary" data-action="cards">Go to the cards</button></div>`;
       $('#saved').innerHTML = `
-        <header class="head"><h1>Saved</h1><button type="button" class="round small" data-action="add" aria-label="Write a question">${icon('plus')}</button></header>
+        <header class="head"><div><h1>Saved</h1><p class="sub">Questions worth keeping</p></div><button type="button" class="round" data-action="add" aria-label="Write a question">${icon('plus')}</button></header>
         <div style="margin-bottom:14px">${seg('shelf', shelf, [['saved', 'Saved'], ['mine', 'Written by you']], 'List')}</div>
         ${list.length ? list.map(q => item(q, mine && 'edit')).join('') : empty}
         ${!mine && list.length ? `<button type="button" class="btn primary wide" style="margin-top:16px" data-action="playSaved">Talk through ${list.length === 1 ? 'this one' : `these ${list.length}`}</button>` : ''}`;
@@ -976,45 +1046,54 @@ const BASE_QUESTIONS = [
     const synced = () => !!auth.user && sync.status === 'ok';
     function accountHtml() {
       const u = auth.user;
-      if (u) return `<div><b class="break">${esc(u.displayName || u.email || 'Signed in')}</b>${u.displayName ? `<p class="sub break">${esc(u.email)}</p>` : ''}</div>
-        <p class="sub sync">${sync.status === 'ok' ? `${icon('check')}Synced to your account` : sync.status === 'denied' ? 'Your account can’t store questions yet. They’re safe on this device.' : sync.status === 'waiting' ? 'Not synced yet. Deeper will try again when you’re online.' : 'Syncing…'}</p>
+      if (u) return `<div class="author">${avatar(u.displayName || u.email, u.photoURL)}<span><b class="clip">${esc(u.displayName || u.email || 'Signed in')}</b>${u.displayName ? `<span class="sub clip">${esc(u.email)}</span>` : ''}</span></div>
+        <p role="status" class="${sync.status === 'ok' ? 'ready' : 'sub'}">${sync.status === 'ok' ? `${icon('check')} Synced to your account` : sync.status === 'denied' ? 'Your account can’t store questions yet. They’re safe on this device.' : sync.status === 'waiting' ? 'Not synced yet. Deeper will try again when you’re online.' : 'Syncing…'}</p>
         <button type="button" class="btn wide" data-action="signOut">Sign out</button>`;
-      if (auth.status === 'offline') return '<p class="sub">Could not reach sign-in. Check your connection.</p><button type="button" class="btn wide" data-action="retryAuth">Try again</button>';
+      if (auth.status === 'offline') return '<p class="sub">Connect to the internet to sign in.</p><button type="button" class="btn wide" data-action="retryAuth">Try again</button>';
       if (auth.status !== 'ready') return '<p class="sub">Checking your account…</p>';
-      return '<p class="sub">Sign in to keep your saved and written questions on all your devices.</p><button type="button" class="btn primary wide" data-action="signIn">Sign in or create account</button>';
+      return '<p class="sub">Keeps your saved and written questions on all your devices. The same account works in the other vLin apps.</p><button type="button" class="btn primary wide" data-action="signIn">Sign in or create account</button>';
     }
-    // Only shown while questions live on this device alone; a synced account already is the backup.
-    const backupHtml = () => synced() ? '' : `<h2>Backup</h2>
-      <section class="panel stack">
-        <p class="sub">Without a synced account, your questions are only on this device.</p>
-        <div class="pair"><button type="button" class="btn" data-action="export">Back up</button><button type="button" class="btn" data-action="import">Restore</button></div>
+    const backupHtml = () => `<h2>Your data</h2>
+      <section class="card stack">
+        <p class="sub">${synced() ? 'Your questions are saved to your account and follow you to any device where you sign in.' : 'Your questions stay on this device. Sign in to keep them in your account, or back them up so you don’t lose them.'}</p>
+        <button type="button" class="btn wide" data-action="export">Save a backup</button>
+        <button type="button" class="btn wide" data-action="import">Restore a backup</button>
       </section>`;
     function renderMe() {
       const iphone = /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone;
       const seen = BASE_QUESTIONS.filter(q => isSeen(q.id)).length;
+      const about = $('#me details')?.open;
       $('#me').innerHTML = `
-        <header class="head"><h1>Me</h1></header>
-        <section class="panel stack" id="account">${accountHtml()}</section>
+        <header class="head"><div><h1>Me</h1><p class="sub">Progress and settings</p></div></header>
+        <div class="stats">
+          <div><b>${seen}</b><span>Seen</span></div>
+          <div><b>${state.favorites.length}</b><span>Saved</span></div>
+          <div><b>${state.customQuestions.length}</b><span>Written</span></div>
+        </div>
+        <h2>Account</h2>
+        <section class="card stack" id="account">${accountHtml()}</section>
         <h2>Settings</h2>
-        <section class="panel">
-          <div class="setting"><b>Appearance</b>${seg('theme', state.theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], 'Appearance')}</div>
-          <div class="setting"><b>Text size</b>${seg('size', state.size, [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']], 'Text size')}</div>
-          <div class="setting"><div class="grow"><b>New questions first</b><p class="sub">You’ve seen ${seen} of ${BASE_QUESTIONS.length}</p></div>${seen ? '<button type="button" class="btn" style="min-height:44px" data-action="startFresh">Start fresh</button>' : ''}</div>
+        <section class="card">
+          <div class="setting"><div class="grow"><span>New questions first</span><p class="sub">You’ve seen ${seen} of ${BASE_QUESTIONS.length}</p></div>${seen ? '<button type="button" class="btn small" data-action="startFresh">Start fresh</button>' : ''}</div>
+          <div class="setting"><span>Appearance</span>${seg('theme', state.theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], 'Appearance')}</div>
+          <div class="setting"><span>Text size</span>${seg('size', state.size, [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']], 'Text size')}</div>
         </section>
-        <div id="backup">${backupHtml()}</div>
-        ${iphone ? '<h2>Add to your Home Screen</h2><section class="panel"><p class="sub">In Safari, tap Share, then Add to Home Screen. Deeper opens full screen and works offline.</p></section>' : ''}
+        ${iphone ? '<h2>Add to your Home Screen</h2><section class="card"><p class="sub">In Safari, tap Share, then Add to Home Screen. Deeper opens full screen like an app.</p></section>' : ''}
         <h2>More from vLin</h2>
-        ${FAMILY.map(a => `<a class="row" target="_blank" rel="noopener" href="${a.url}"><span class="badge app" style="background:${a.bg}"><svg viewBox="0 0 512 512" aria-hidden="true">${a.mark}</svg></span><span class="grow"><b>${a.name}</b><span class="sub">${a.about}</span></span>${icon('out')}</a>`).join('')}
-        <p class="note">Deeper is part of a small family of apps made to work side by side.</p>
-        <p class="foot"><img src="icons/icon.svg?v=3" alt="" width="26" height="26" />Deeper by vLin, © 2026</p>`;
+        ${VLIN_APPS.filter(a => a.name !== 'Deeper').map(a => `<a class="row" target="_blank" rel="noopener" href="${a.url}">${appIcon(a)}<span class="grow"><b>${a.name}</b><span class="sub">${a.about}</span></span>${icon('out')}</a>`).join('')}
+        <div id="backup">${backupHtml()}</div>
+        <details class="card about"><summary>About Deeper ${icon('down')}</summary><div class="more stack">
+          <p class="sub">${BASE_QUESTIONS.length} conversation starters for friends, family and small groups, with one set for everyone and one for people of faith. Colors get darker as questions go deeper.</p>
+          <p class="sub">Works offline once it has opened. Questions you write are private to you.</p></div></details>
+        <p class="foot"><img class="logo" src="icons/icon.svg?v=4" alt="" width="26" height="26" />Deeper by vLin, © 2026</p>`;
+      if (about) $('#me details').open = true;
     }
 
     /* ---------- sheets ---------- */
     const sheet = $('#sheet');
     function showSheet(title, body) {
-      sheet.innerHTML = `<div class="sheet"><div class="sheet-head"><h2 id="sheetTitle" tabindex="-1" autofocus>${title}</h2><button type="button" class="round small" data-action="close" aria-label="Close">${icon('close')}</button></div>${body}</div>`;
+      sheet.innerHTML = `<div class="sheethead"><h2 id="sheetTitle" tabindex="-1" autofocus>${title}</h2><button type="button" class="round" data-action="close" aria-label="Close">${icon('close')}</button></div><div class="sheetbody">${body}</div>`;
       if (!sheet.open) sheet.showModal();
-      sheet.scrollTop = 0;
     }
     sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
     sheet.addEventListener('close', () => { sheet.innerHTML = ''; });
@@ -1024,12 +1103,12 @@ const BASE_QUESTIONS = [
       const count = (t, d) => pool(state.mode, t, d).length;
       if (pick.depth !== 'All' && !count(pick.topic, pick.depth)) pick.depth = 'All';
       const chips = [['All', 'All topics'], ...(state.favorites.length ? [[SAVED, 'Saved questions']] : []), ...topicsOf(state.mode).map(t => [t, t])];
-      const top = sheet.scrollTop;
+      const top = $('.sheetbody', sheet)?.scrollTop || 0;
       showSheet('Choose a deck', `<div class="stack">
         <div><span class="label">Depth</span>${seg('pickDepth', pick.depth, [['All', 'Any'], ...DEPTHS.map(d => [d, d, !count(pick.topic, d)])], 'Depth')}</div>
         <div><span class="label">Topic</span><div class="chips">${chips.map(([v, text]) => `<button type="button" class="chip" data-action="pickTopic" data-value="${esc(v)}" aria-pressed="${v === pick.topic}">${esc(text)}</button>`).join('')}</div></div>
         <div class="pair" style="margin-top:22px"><button type="button" class="btn primary" data-action="applyPick">Shuffle ${plural(count(pick.topic, pick.depth), 'question')}</button></div></div>`);
-      sheet.scrollTop = top;
+      $('.sheetbody', sheet).scrollTop = top;
     }
 
     let draft = null;
@@ -1316,20 +1395,20 @@ const BASE_QUESTIONS = [
       'unauthorized-domain': 'Sign-in is not set up for this web address yet.',
       'operation-not-allowed': 'This way of signing in is not turned on yet.'
     };
-    const FORMS = { in: ['Sign in', 'Sign in'], up: ['Create account', 'Create account'], reset: ['Reset password', 'Email me a link'] };
+    const FORMS = { in: ['Welcome back', 'Sign in'], up: ['Create your account', 'Create account'], reset: ['Reset your password', 'Email me a link'] };
     let form = 'in', email = '';
     function authSheet() {
       const [title, button] = FORMS[form];
       const swap = (v, text) => `<button type="button" class="link" data-action="authForm" data-value="${v}">${text}</button>`;
       showSheet(title, `<div class="stack">
-        ${form === 'reset' ? '' : '<button type="button" class="btn wide" data-action="google">Continue with Google</button><p class="or">or</p>'}
-        <form id="authForm" class="stack" novalidate>
+        ${form === 'reset' ? '' : `<button type="button" class="btn wide google" data-action="google">${GOOGLE} Continue with Google</button><p class="or">or</p>`}
+        <form id="authForm" class="card stack" novalidate>
           <label class="field"><span class="label">Email</span><input id="authEmail" type="email" autocomplete="username" autocapitalize="none" value="${esc(email)}" /></label>
           ${form === 'reset' ? '' : `<label class="field"><span class="label">Password</span><input id="authPassword" type="password" autocomplete="${form === 'up' ? 'new-password' : 'current-password'}" /></label>`}
           <p id="authError" class="error" role="alert"></p>
           <button type="submit" class="btn primary wide">${button}</button>
         </form>
-        <div class="links">${form === 'in' ? swap('up', 'Create an account') + swap('reset', 'Forgot password?') : swap('in', 'Back to sign in')}</div></div>`);
+        <div class="swaps">${form === 'in' ? swap('up', 'New here? Create an account') + swap('reset', 'Forgot password?') : swap('in', 'Back to sign in')}</div></div>`);
     }
     function authMessage(text, ok) {
       const el = $('#authError');
@@ -1467,6 +1546,10 @@ const BASE_QUESTIONS = [
     addEventListener('pageshow', () => { settle(); measure(); setTimeout(measure, 1000); }); // iOS settles up to a second after launch.
     $('#topics').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }); // Search key puts the keyboard away.
     darkQuery.addEventListener('change', applyLook);
+    // An app left open keeps up with the clock.
+    const tellTime = () => { const el = $('#hello'); if (el) el.textContent = greeting(); };
+    setInterval(tellTime, 30000);
+    document.addEventListener('visibilitychange', tellTime);
 
     applyLook();
     if (/^#\w+$/.test(location.hash)) history.replaceState(null, '', '#/' + tab()); // Older addresses had no slash.
