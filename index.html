@@ -658,6 +658,7 @@ const BASE_QUESTIONS = [
   { id: 'c120', mode: 'christian', category: 'Gratitude & Joy', depth: 'Deep', q: 'What does it look like to let the peace of Christ rule your heart this week?', f: 'What is one thing you can stop carrying right now?' }
 ];
   </script>
+  <script src="lock.js?v=1" data-app="deeper"></script>
   <script>
   (() => {
     'use strict';
@@ -990,11 +991,18 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       return talk;
     }
     // Altar reads this once and puts the line in its private note, never in what friends see.
-    const altarLink = ({ who, note }) => `https://victor-v-lin.github.io/Altar/#/new/${encodeURIComponent(note)}/${encodeURIComponent(who)}`;
+    // The words never go in the web address as they are: locked with the person's own key, or left on this device for Altar to pick up.
+    async function altarLink({ who, note }) {
+      const at = new URL('../Altar/', location.href).href + '#/new/';
+      if (VLock.isOpen) return at + '~' + btoa(String.fromCharCode(...await VLock.seal('hand', { note, who }))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      try { localStorage.setItem('altar_handed', JSON.stringify({ note, who, at: Date.now() })); } catch (_) {}
+      return at + 'here';
+    }
     function prayTalk() {
       const talk = keepTalk();
       if (!talk) return;
-      window.open(altarLink(talk), '_blank', 'noopener');
+      const tab = window.open('about:blank', '_blank'); // Opened by the tap itself, or the browser would block it.
+      altarLink(talk).then(url => { if (tab) { tab.opener = null; tab.location.replace(url); } else location.href = url; });
       toast('Kept in Saved');
     }
 
@@ -1229,21 +1237,22 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
 
     /* ---------- me ---------- */
     const auth = { status: 'idle', user: null };
-    const synced = () => !!auth.user && sync.status === 'ok';
+    const synced = () => !!auth.user && VLock.isOpen && sync.status === 'ok';
     function accountHtml() {
       const u = auth.user;
       if (u) return `<div class="author">${avatar(u.displayName || u.email, u.photoURL)}<span><b class="clip">${esc(u.displayName || u.email || 'Signed in')}</b>${u.displayName ? `<span class="sub clip">${esc(u.email)}</span>` : ''}</span></div>
-        <p role="status" class="${sync.status === 'ok' ? 'ready' : 'sub'}">${sync.status === 'ok' ? `${icon('check')} Synced to your account` : sync.status === 'denied' ? 'Your account can’t store questions yet. They’re safe on this device.' : sync.status === 'waiting' ? 'Not synced yet. Deeper will try again when you’re online.' : 'Syncing…'}</p>
-        <button type="button" class="btn wide" data-action="signOut">Sign out</button>`;
+        <p role="status" class="${sync.status === 'ok' && VLock.isOpen ? 'ready' : 'sub'}">${VLock.status() ? VLock.status() : sync.status === 'ok' ? `${icon('check')} ${VLock.done()}` : sync.status === 'denied' ? 'Your account can’t store questions yet. They’re safe on this device.' : sync.status === 'waiting' ? 'Not synced yet. Deeper will try again when you’re online.' : 'Syncing…'}</p>
+        ${VLock.html()}<button type="button" class="btn wide" data-action="signOut">Sign out</button>${VLock.removeHtml()}`;
       if (auth.status === 'offline') return '<p class="sub">Connect to the internet to sign in.</p><button type="button" class="btn wide" data-action="retryAuth">Try again</button>';
       if (auth.status !== 'ready') return '<p class="sub">Checking your account…</p>';
       return '<p class="sub">Keeps your questions and talks on all your devices. The same account works in the other vLin Labs apps.</p><button type="button" class="btn primary wide" data-action="signIn">Sign in or create account</button>';
     }
     const backupHtml = () => `<h2>Your data</h2>
       <section class="card stack">
-        <p class="sub">${synced() ? 'Your questions and talks are saved to your account and follow you to any device where you sign in.' : 'Your questions and talks stay on this device. Sign in to keep them in your account, or back them up so you don’t lose them.'}</p>
+        <p class="sub">${synced() ? 'Your questions and talks are locked on this device before they’re saved to your account, so only you can read them.' : 'Your questions and talks stay on this device. Sign in to keep them in your account, or back them up so you don’t lose them.'}</p>
         <button type="button" class="btn wide" data-action="export">Save a backup</button>
         <button type="button" class="btn wide" data-action="import">Restore a backup</button>
+        ${VLock.privacyHtml()}
       </section>`;
     function renderMe() {
       const iphone = /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone;
@@ -1275,7 +1284,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         <div id="backup">${backupHtml()}</div>
         <details class="card about"><summary>About Deeper ${icon('down')}</summary><div class="more stack">
           <p class="sub">${BASE_QUESTIONS.length} conversation starters for friends, family and small groups, with one set for everyone and one for people of faith. Colors get darker as questions go deeper.</p>
-          <p class="sub">Works offline once it has opened. Questions you write and talks you keep are private to you.</p></div></details>
+          <p class="sub">Works offline once it has opened. Questions you write and talks you keep are private to you, and vLin Labs can’t read them.</p></div></details>
         <section class="card support"><h2>Support Deeper</h2><p>Deeper is free to use. If it has helped you, a gift of any size helps us keep making it better.</p>
           <a class="btn primary" href="${VLIN_SUPPORT.venmo}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg> Support on Venmo</a><a class="btn" href="${VLIN_SUPPORT.github}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg> GitHub Sponsors</a></section>
         </div></div>
@@ -1516,6 +1525,8 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       auth.status = 'ready';
       sync.remote = null;
       sync.status = 'idle';
+      const u = user;
+      VLock.user(u && { uid: u.uid, email: u.email || '', name: u.displayName || '', verified: u.emailVerified, token: () => u.getIdToken() });
       state.signedIn = !!user;
       if (user && state.owner !== user.uid) {
         // Someone else's questions step aside instead of mixing into this account. They come back when that person signs in.
@@ -1535,13 +1546,23 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       showAccount();
       if (user) syncNow(true);
     }
+    VLock.onchange = () => { showAccount(); if (auth.user) syncNow(true); };
+    VLock.onleave = () => { clearTimeout(sync.timer); auth.user = null; };
     function queueSync(wait = 800) {
       if (!auth.user) return;
       clearTimeout(sync.timer);
       sync.timer = setTimeout(syncNow, wait);
     }
+    // What the account holds: locked, plus anything an older version added beside it.
+    const PARTS = ['saved', 'mine', 'talks', 'seen', 'seenReset'];
+    const readable = kept => PARTS.some(k => k in kept);
+    async function readKept(kept) {
+      const book = cleanBook(kept?.e ? await VLock.unpack('deeper', kept) : null);
+      if (kept && readable(kept)) mergeBook(book, cleanBook(kept));
+      return book;
+    }
     async function syncNow(pull) {
-      if (!auth.user || !fb) return;
+      if (!auth.user || !fb || !VLock.isOpen) return;
       clearTimeout(sync.timer);
       if (sync.busy) { sync.again = true; return; }
       sync.busy = true;
@@ -1551,18 +1572,26 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       try {
         const ref = fb.doc(fb.db, 'users', uid);
         if (pull === true || !sync.remote) {
-          const remote = cleanBook((await fb.getDoc(ref)).data()?.deeper);
+          const kept = (await fb.getDoc(ref)).data()?.deeper, remote = await readKept(kept);
           if (!mine()) return;
           sync.remote = remote;
+          sync.bare = Boolean(kept) && readable(kept); // From before the lock, or from an older version: lock it now.
           sync.last = Date.now();
           if (mergeBook(state.book, remote)) { reindex(); tidyDecks(); persist(); refresh(); }
         }
         const news = newerIn(state.book, sync.remote);
-        if (news) {
-          const sent = structuredClone(news);
-          await fb.setDoc(ref, { deeper: sent }, { merge: true });
+        if (news || sync.bare) {
+          const sent = structuredClone(state.book);
+          const whole = await fb.runTransaction(fb.db, async tx => {
+            const book = await readKept((await tx.get(ref)).data()?.deeper);
+            mergeBook(book, sent);
+            tx.set(ref, { deeper: await VLock.pack('deeper', book, fb.Bytes) }, { mergeFields: ['deeper'] });
+            return book;
+          });
           if (!mine()) return;
-          mergeBook(sync.remote, { ...emptyBook(), ...sent });
+          sync.remote = whole;
+          sync.bare = false;
+          if (mergeBook(state.book, whole)) { reindex(); tidyDecks(); persist(); refresh(); }
         }
       } catch (e) {
         status = e?.code === 'permission-denied' ? 'denied' : 'waiting';
@@ -1620,6 +1649,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
           <p id="authError" class="error" role="alert"></p>
           <button type="submit" class="btn primary wide">${button}</button>
         </form>
+        <p class="sub" style="text-align:center"><a href="privacy.html">Privacy policy</a></p>
         <div class="swaps">${form === 'in' ? swap('up', 'New here? Create an account') + swap('reset', 'Forgot password?') : swap('in', 'Back to sign in')}</div></div>`);
     }
     function authMessage(text, ok) {
@@ -1709,7 +1739,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       signIn: () => { form = 'in'; authSheet(); },
       authForm: v => { email = $('#authEmail').value.trim(); form = v; authSheet(); },
       google: () => authRun(() => { const p = new fb.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return fb.signInWithPopup(session, p); }, welcome('Signed in')),
-      signOut: () => authRun(async () => { await syncNow(); await fb.signOut(session); }, () => toast('Signed out'))
+      signOut: async () => await VLock.leave() && authRun(async () => { await syncNow(); await fb.signOut(session); }, () => toast('Signed out'))
     };
     document.addEventListener('click', e => {
       if (swallow) { e.preventDefault(); return; }
