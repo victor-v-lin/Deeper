@@ -255,7 +255,30 @@ main > #cards { flex: 1 0 0; min-height: 350px; display: flex; flex-direction: c
 #timerBtn.over { background: var(--accent); color: var(--on-accent); animation: pulse 1s ease-in-out infinite; }
 @keyframes pulse { 50% { transform: scale(1.09); } }
 
+/* The last card of a planned talk. */
+.q-card.wrap { padding: 24px 22px 12px; overflow-y: auto; justify-content: flex-start; -webkit-user-select: text; user-select: text; will-change: auto; }
+.wrap form { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.wrap .lead { margin-top: -6px; opacity: .88; }
+.wrap :is(input, textarea) { background: rgba(255,255,255,.15); color: inherit; min-height: 0; }
+.wrap input { min-height: 48px; } .wrap textarea { resize: none; padding: 11px 14px; }
+.wrap ::placeholder { color: inherit; opacity: .72; }
+.wrap :focus-visible { outline-color: currentColor; }
+.oops { font-size: .9rem; font-weight: 600; } .oops:empty { display: none; }
+.acts, .ends { display: flex; flex-direction: column; gap: 4px; } .acts { margin-top: auto; } .ends { flex-direction: row; margin-top: -8px; }
+.wrap .btn, .wrap .btn + .btn { margin: 0; flex: none; } .wrap .ends .btn { flex: 1; }
+.wrap .btn[type="submit"] { background: #FFFFFF; color: var(--paint); }
+.wrap .btn.plain { background: transparent; color: inherit; }
+.wrap .btn svg { width: 18px; height: 18px; }
+@media (max-height: 760px) { .wrap form { gap: 10px; } .wrap .lead { display: none; } .wrap .acts { flex-direction: row; } .wrap .acts .btn { flex: 1; padding-inline: 10px; } }
+
+/* Plan a talk */
+.steps { display: flex; align-items: flex-start; gap: 5px; height: 78px; } .steps i { flex: 1; height: 42px; border-radius: 9px; background: var(--paint); }
+.link.wide { width: 100%; }
+.sheetbody .stack > .btn + .link, .sheetbody .stack > .pair + .link { margin-top: 4px; }
+
 /* Lists */
+.talk .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; } .talk .top b { min-width: 0; overflow-wrap: anywhere; } .talk .top .sub { flex-shrink: 0; }
+.talk { padding: 14px 18px; } .talk .break { display: block; line-height: 1.45; white-space: pre-line; }
 .item { display: flex; align-items: stretch; background: var(--card); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; }
 .item + .item { margin-top: 10px; }
 .item::before { content: ""; width: 8px; background: var(--paint); flex-shrink: 0; }
@@ -643,6 +666,7 @@ const BASE_QUESTIONS = [
     const MODES = { regular: 'Everyone', christian: 'Faith' };
     const DEPTHS = ['Light', 'Medium', 'Deep'];
     const SAVED = '__saved'; // A deck made of saved questions instead of a topic.
+    const PLAN = '__plan'; // A short deck dealt for the people and time you have.
     const $ = (sel, el = document) => el.querySelector(sel);
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -708,9 +732,11 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         f: typeof q.f === 'string' ? q.f.trim() : ''
       }));
     }
+    const words = (v, max) => typeof v === 'string' ? v.trim().slice(0, max) : '';
+    const cleanTalk = v => ({ who: words(v?.who, 60), note: words(v?.note, 500) });
     const raw = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) { return {}; } })();
     // Two copies merge entry by entry and the newer change wins, so devices can never wipe out each other.
-    const emptyBook = () => ({ saved: {}, mine: {}, seen: {}, seenReset: 0 });
+    const emptyBook = () => ({ saved: {}, mine: {}, talks: {}, seen: {}, seenReset: 0 });
     const goodId = id => /^[\w-]{1,60}$/.test(id) && !['__proto__', 'constructor', 'prototype'].includes(id);
     const entries = o => o && typeof o === 'object' ? Object.entries(o).filter(([id]) => goodId(id)) : [];
     const time = t => Number.isFinite(t) && t > 0 ? t : 0;
@@ -722,6 +748,11 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         const [q] = v.del ? [{ mode: 'regular', category: '', depth: 'Medium', q: '', f: '' }] : cleanCustom([{ ...v, id }]);
         if (q) { delete q.id; out.mine[id] = { ...q, del: !!v.del, t: v.t }; }
       }
+      for (const [id, v] of entries(b?.talks)) {
+        if (!time(v?.t) || !id.startsWith('talk_')) continue;
+        const talk = v.del ? { who: '', note: '' } : cleanTalk(v);
+        if (talk.note || v.del) out.talks[id] = { ...talk, del: !!v.del, t: v.t };
+      }
       for (const [id, t] of entries(b?.seen)) if (time(t)) out.seen[id] = t;
       out.seenReset = time(b?.seenReset);
       return out;
@@ -729,7 +760,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     // Copies newer entries from b into a. Returns whether a changed.
     function mergeBook(a, b) {
       let changed = false;
-      for (const part of ['saved', 'mine']) for (const [id, v] of Object.entries(b[part])) if (v.t > (a[part][id]?.t || 0)) { a[part][id] = { ...v }; changed = true; }
+      for (const part of ['saved', 'mine', 'talks']) for (const [id, v] of Object.entries(b[part])) if (v.t > (a[part][id]?.t || 0)) { a[part][id] = { ...v }; changed = true; }
       for (const [id, t] of Object.entries(b.seen)) if (t > (a.seen[id] || 0)) { a.seen[id] = t; changed = true; }
       if (b.seenReset > a.seenReset) { a.seenReset = b.seenReset; changed = true; }
       return changed;
@@ -738,15 +769,16 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     function newerIn(a, b) {
       const out = {};
       const stamp = v => v?.t ?? v ?? 0;
-      for (const part of ['saved', 'mine', 'seen']) for (const [id, v] of Object.entries(a[part])) if (stamp(v) > stamp(b[part][id])) (out[part] ||= {})[id] = v;
+      for (const part of ['saved', 'mine', 'talks', 'seen']) for (const [id, v] of Object.entries(a[part])) if (stamp(v) > stamp(b[part][id])) (out[part] ||= {})[id] = v;
       if (a.seenReset > b.seenReset) out.seenReset = a.seenReset;
       return Object.keys(out).length ? out : null;
     }
     // Lists from before syncing, or from a backup file.
-    function bookFromLists(favorites, custom, t) {
+    function bookFromLists(favorites, custom, t, talks) {
       const b = emptyBook();
       cleanCustom(custom).forEach(({ id, ...q }, i) => { b.mine[id] = { ...q, del: false, t: t + i }; });
       if (Array.isArray(favorites)) favorites.filter(id => typeof id === 'string' && goodId(id)).forEach((id, i) => { b.saved[id] = { on: true, t: t + i }; });
+      if (Array.isArray(talks)) for (const v of talks) { const talk = cleanTalk(v); if (talk.note && /^talk_[\w-]{1,50}$/.test(v.id)) b.talks[v.id] = { ...talk, del: false, t }; }
       return b;
     }
 
@@ -759,6 +791,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       signedIn: raw.signedIn === true,
       customQuestions: [],
       favorites: [],
+      talks: [],
       decks: {}
     };
     let all, byId;
@@ -766,7 +799,8 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     const born = id => Number(id.split('_')[1]) || 0;
     // The lists the screens use are always worked out from the book.
     function reindex() {
-      const { saved, mine } = state.book;
+      const { saved, mine, talks } = state.book;
+      state.talks = Object.entries(talks).filter(([, v]) => !v.del).map(([id, { who, note }]) => ({ id, who, note })).sort((a, b) => born(b.id) - born(a.id));
       state.customQuestions = Object.entries(mine).filter(([, q]) => !q.del).map(([id, { mode, category, depth, q, f }]) => ({ id, mode, category, depth, q, f })).sort((a, b) => born(b.id) - born(a.id));
       all = [...state.customQuestions, ...BASE_QUESTIONS];
       byId = new Map(all.map(q => [q.id, q]));
@@ -801,6 +835,32 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     }
     // Questions you have not talked about yet come up before ones you have.
     const freshFirst = ids => [...shuffled(ids.filter(id => !isSeen(id))), ...shuffled(ids.filter(isSeen))];
+    // Who is here decides the topics; how long you have decides how many questions.
+    const WHO = {
+      friend: ['One friend', { regular: ['Story & Roots', 'Relationships', 'Growth'], christian: ['Faith Journey', 'Grace & Forgiveness', 'Gratitude & Joy'] }],
+      date: ['A date', { regular: ['Fun & Life', 'Story & Roots', 'Values & Character'], christian: ['Gratitude & Joy', 'Faith Journey', 'Calling & Purpose'] }],
+      group: ['Small group', { regular: ['Fun & Life', 'Values & Character', 'Growth'], christian: ['Community', 'Scripture & Prayer', 'Grace & Forgiveness'] }],
+      family: ['Family', { regular: ['Fun & Life', 'Story & Roots', 'Purpose & Future'], christian: ['Gratitude & Joy', 'Scripture & Prayer', 'Calling & Purpose'] }]
+    };
+    const LENGTHS = { 15: ['15 min', 3], 30: ['30 min', 6], 60: ['1 hour', 10] };
+    // Starts light and ends deep.
+    const planDepths = n => Array.from({ length: n }, (_, i) => DEPTHS[i / (n - 1) < .34 ? 0 : i / (n - 1) < .7 ? 1 : 2]);
+    function dealPlan(mode, who, time) {
+      const topics = WHO[who][1][mode];
+      const left = freshFirst(inMode(mode).filter(q => topics.includes(q.category)).map(q => q.id));
+      const used = Object.fromEntries(topics.map(t => [t, 0]));
+      const order = [];
+      for (const depth of planDepths(LENGTHS[time][1])) {
+        const fits = left.filter(id => byId.get(id).depth === depth);
+        // New questions come first, then the topic used least so far.
+        const id = fits.sort((a, b) => isSeen(a) - isSeen(b) || used[byId.get(a).category] - used[byId.get(b).category])[0];
+        if (!id) continue;
+        used[byId.get(id).category]++;
+        left.splice(left.indexOf(id), 1);
+        order.push(id);
+      }
+      state.decks[mode] = { topic: PLAN, depth: 'All', order, index: 0, who: '', note: '' };
+    }
     // Keeps each deck in step with the questions that exist now, without losing your place.
     function tidyDecks(from = state.decks) {
       for (const mode of Object.keys(MODES)) {
@@ -808,14 +868,15 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         const order = known(d?.order);
         if (!order.length) { deal(mode); continue; }
         const at = d.order.slice(0, Math.max(0, d.index | 0)).filter(id => byId.has(id)).length;
-        const topic = d.topic === SAVED || topicsOf(mode).includes(d.topic) ? d.topic : 'All';
+        const topic = d.topic === SAVED || d.topic === PLAN || topicsOf(mode).includes(d.topic) ? d.topic : 'All';
         const depth = DEPTHS.includes(d.depth) ? d.depth : 'All';
         // An edited question may have moved to the other set, topic or depth.
-        const fits = topic === SAVED ? order : order.filter(id => { const q = byId.get(id); return q.mode === mode && (topic === 'All' || q.category === topic) && (depth === 'All' || q.depth === depth); });
+        const fixed = topic === SAVED || topic === PLAN;
+        const fits = fixed ? order : order.filter(id => { const q = byId.get(id); return q.mode === mode && (topic === 'All' || q.category === topic) && (depth === 'All' || q.depth === depth); });
         const index = order.slice(0, at).filter(id => fits.includes(id)).length;
-        if (topic !== SAVED) fits.push(...freshFirst(pool(mode, topic, depth).filter(id => !fits.includes(id))));
+        if (!fixed) fits.push(...freshFirst(pool(mode, topic, depth).filter(id => !fits.includes(id))));
         if (!fits.length) { deal(mode); continue; }
-        state.decks[mode] = { topic, depth, order: fits, index: Math.min(index, fits.length) };
+        state.decks[mode] = { topic, depth, order: fits, index: Math.min(index, fits.length), ...(topic === PLAN ? { who: String(d.who || ''), note: String(d.note || '') } : {}) };
       }
     }
     tidyDecks(raw.decks);
@@ -871,7 +932,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     const current = () => byId.get(deck().order[deck().index]);
 
     function filterName(d) {
-      const topic = d.topic === SAVED ? 'Saved questions' : d.topic === 'All' ? 'All topics' : d.topic;
+      const topic = d.topic === PLAN ? 'Planned talk' : d.topic === SAVED ? 'Saved questions' : d.topic === 'All' ? 'All topics' : d.topic;
       return d.depth === 'All' ? topic : `${topic}, ${d.depth.toLowerCase()}`;
     }
 
@@ -896,13 +957,51 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
           <h2>${n ? 'That’s the whole deck' : 'Nothing here yet'}</h2>
           <p>${n ? `You went through ${plural(n, 'question')}. Shuffle to go again, or pick a new topic.` : 'Pick another topic or depth to keep talking.'}</p>
           ${n ? '<button type="button" class="btn" data-action="shuffle">Shuffle and start over</button>' : ''}
-          <button type="button" class="btn" data-action="filters">Choose a topic</button>
+          <button type="button" class="btn" data-action="topicSheet">Choose a topic</button>
         </article>`;
+    }
+
+    // What was typed is kept with the deck, so it survives a sync, a tab change or the app closing.
+    const names = () => `<datalist id="talkNames">${[...new Set(state.talks.map(t => t.who).filter(Boolean))].map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist>`;
+    function wrapHtml(d) {
+      return `
+        <article id="card" class="q-card done wrap" data-kind="${state.mode}" data-lvl="3">
+          <form id="wrapForm" novalidate>
+            <h2>What stayed with you?</h2>
+            <p class="lead">One line, so you can ask about it next time. Only you see it.</p>
+            <label class="field">Who you talked with<input id="wrapWho" maxlength="60" list="talkNames" autocomplete="off" autocapitalize="words" placeholder="A name or a group" value="${esc(d.who)}" /></label>${names()}
+            <label class="field">What to remember<textarea id="wrapNote" rows="3" maxlength="500" placeholder="Something to ask about">${esc(d.note)}</textarea></label>
+            <p id="wrapError" class="oops" role="alert"></p>
+            <div class="acts"><button type="submit" class="btn">Keep it</button>${state.mode === 'christian' ? `<button type="button" class="btn plain" data-action="prayTalk">Pray in Altar ${icon('out')}</button>` : ''}</div>
+            <div class="ends"><button type="button" class="btn plain" data-action="prev">Back</button><button type="button" class="btn plain" data-action="skipTalk">Skip</button></div>
+          </form>
+        </article>`;
+    }
+    // Saves the line from the last card and clears the plan. Returns it, or null when there is nothing to keep.
+    function keepTalk() {
+      const d = deck();
+      const talk = cleanTalk(d);
+      if (!talk.note) { $('#wrapError').textContent = 'Write a line first, or tap Skip.'; $('#wrapNote').focus(); return null; }
+      change('talks', `talk_${Date.now()}`, { ...talk, del: false, t: Date.now() });
+      deal(state.mode);
+      persist();
+      shelf = 'talks';
+      visit('saved');
+      return talk;
+    }
+    // Altar reads this once and puts the line in its private note, never in what friends see.
+    const altarLink = ({ who, note }) => `https://victor-v-lin.github.io/Altar/#/new/${encodeURIComponent(note)}/${encodeURIComponent(who)}`;
+    function prayTalk() {
+      const talk = keepTalk();
+      if (!talk) return;
+      window.open(altarLink(talk), '_blank', 'noopener');
+      toast('Kept in Saved');
     }
 
     function renderCards() {
       const d = deck();
       const q = current();
+      const wrapping = !q && d.topic === PLAN && d.order.length > 0;
       const upNext = byId.get(d.order[d.index + 1]);
       $('#cards').innerHTML = `
         <header class="head"><div><h1 id="hello">${greeting()}</h1><p class="sub">One question at a time.</p></div><div class="brand"><img class="logo" src="icons/icon.svg?v=4" alt="" width="46" height="46" />Deeper</div></header>
@@ -910,8 +1009,8 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
           ${modeSeg()}
           <button type="button" class="filter" data-action="filters" aria-label="Choose topic and depth. Now showing ${esc(filterName(d))}">${icon('filter')}<span><b>${esc(filterName(d))}</b><small>${q ? `${d.index + 1} of ${d.order.length}` : 'Finished'}</small></span></button>
         </div>
-        <div class="stage">${upNext ? `<div class="behind" ${paint(upNext)}></div>` : ''}${q ? cardHtml(q) : doneHtml(d)}</div>
-        <div class="controls">
+        <div class="stage">${upNext ? `<div class="behind" ${paint(upNext)}></div>` : ''}${q ? cardHtml(q) : wrapping ? wrapHtml(d) : doneHtml(d)}</div>
+        <div class="controls"${wrapping ? ' hidden' : ''}>
           <button type="button" class="round" data-action="prev" aria-label="Previous question" ${d.index ? '' : 'disabled'}>${icon('back')}</button>
           <button type="button" class="round" id="saveBtn" data-action="saveCard" aria-label="Save question" aria-pressed="${!!q && state.favorites.includes(q.id)}" ${q ? '' : 'disabled'}>${icon('save')}</button>
           <button type="button" class="round" data-action="share" aria-label="Share question" ${q ? '' : 'disabled'}>${icon('share')}</button>
@@ -1000,7 +1099,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     addEventListener('pointercancel', release);
 
     addEventListener('keydown', e => {
-      if (tab() !== 'cards' || $('#sheet').open || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (tab() !== 'cards' || $('#sheet').open || e.target.matches?.('input, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === 'ArrowRight') go(1);
       if (e.key === 'ArrowLeft') go(-1);
     });
@@ -1080,17 +1179,52 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
 
     /* ---------- saved ---------- */
     let shelf = 'saved';
+    const talkDate = id => { const d = new Date(born(id)); const now = new Date(); return d.toDateString() === now.toDateString() ? 'Today' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) }); };
+    const talkRow = t => `<button type="button" class="row talk" data-action="editTalk" data-value="${t.id}"><span class="grow"><span class="top"><b>${esc(t.who || 'A conversation')}</b><span class="sub">${talkDate(t.id)}</span></span><span class="break">${esc(t.note)}</span></span></button>`;
+    const SHELVES = {
+      saved: { name: 'Saved', sub: 'Questions worth keeping', list: () => state.favorites.map(id => byId.get(id)).filter(Boolean).reverse(), row: q => item(q), add: 'add', label: 'Write a question',
+        empty: () => `${icon('save')}<b>No saved questions yet</b>Tap the bookmark under a card to keep it here.<br /><button type="button" class="btn primary" data-action="cards">Go to the cards</button>` },
+      mine: { name: 'Written', sub: 'Questions you wrote', list: () => state.customQuestions, row: q => item(q, 'edit'), add: 'add', label: 'Write a question',
+        empty: () => `${icon('edit')}<b>Write your own question</b>Add one you’ve been meaning to ask. It joins the deck right away.<br /><button type="button" class="btn primary" data-action="add">${icon('plus')} Write a question</button>` },
+      talks: { name: 'Talks', sub: 'What to ask about next time', list: () => state.talks, row: talkRow, add: 'addTalk', label: 'Add a talk',
+        empty: () => `${icon('group')}<b>No talks yet</b>After a planned talk, keep one line here so you can ask about it next time.<br /><button type="button" class="btn primary" data-action="planTalk">Plan a talk</button>` }
+    };
     function renderSaved() {
-      const mine = shelf === 'mine';
-      const list = mine ? state.customQuestions : state.favorites.map(id => byId.get(id)).filter(Boolean).reverse();
-      const empty = mine
-        ? `<div class="empty">${icon('edit')}<b>Write your own question</b>Add one you’ve been meaning to ask. It joins the deck right away.<br /><button type="button" class="btn primary" data-action="add">${icon('plus')} Write a question</button></div>`
-        : `<div class="empty">${icon('save')}<b>No saved questions yet</b>Tap the bookmark under a card to keep it here.<br /><button type="button" class="btn primary" data-action="cards">Go to the cards</button></div>`;
+      const s = SHELVES[shelf];
+      const list = s.list();
       $('#saved').innerHTML = `
-        <header class="head"><div><h1>Saved</h1><p class="sub">Questions worth keeping</p></div><button type="button" class="round" data-action="add" aria-label="Write a question">${icon('plus')}</button></header>
-        <div style="margin-bottom:14px">${seg('shelf', shelf, [['saved', 'Saved'], ['mine', 'Written by you']], 'List')}</div>
-        ${list.length ? `<div class="rows">${list.map(q => item(q, mine && 'edit')).join('')}</div>` : empty}
-        ${!mine && list.length ? `<button type="button" class="btn primary wide" style="margin-top:16px" data-action="playSaved">Talk through ${list.length === 1 ? 'this one' : `these ${list.length}`}</button>` : ''}`;
+        <header class="head"><div><h1>Saved</h1><p class="sub">${s.sub}</p></div><button type="button" class="round" data-action="${s.add}" aria-label="${s.label}">${icon('plus')}</button></header>
+        <div style="margin-bottom:14px">${seg('shelf', shelf, Object.entries(SHELVES).map(([v, { name }]) => [v, name]), 'List')}</div>
+        ${list.length ? `<div class="rows">${list.map(s.row).join('')}</div>` : `<div class="empty">${s.empty()}</div>`}
+        ${shelf === 'talks' && list.length ? '<p class="hint">Only you can see these.</p>' : ''}
+        ${shelf === 'saved' && list.length ? `<button type="button" class="btn primary wide" style="margin-top:16px" data-action="playSaved">Talk through ${list.length === 1 ? 'this one' : `these ${list.length}`}</button>` : ''}`;
+    }
+
+    let talkId = '';
+    function talkSheet() {
+      const t = state.talks.find(x => x.id === talkId) || { who: '', note: '' };
+      showSheet(talkId ? talkDate(talkId) : 'Add a talk', `<form id="talkForm" class="stack" novalidate>
+        <label class="field"><span class="label">Who you talked with</span><input id="talkWho" maxlength="60" list="talkNames" autocomplete="off" autocapitalize="words" placeholder="A name or a group" value="${esc(t.who)}" /></label>${names()}
+        <label class="field"><span class="label">What to remember</span><textarea id="talkNote" rows="4" maxlength="500" placeholder="Something to ask about">${esc(t.note)}</textarea></label>
+        <p id="talkError" class="error" role="alert"></p>
+        <div class="pair">${talkId ? '<button type="button" class="btn danger" data-action="deleteTalk">Delete</button>' : ''}<button type="submit" class="btn primary">Save</button></div>
+      </form>`);
+    }
+    function saveTalk() {
+      const talk = cleanTalk({ who: $('#talkWho').value, note: $('#talkNote').value });
+      if (!talk.note) { $('#talkError').textContent = 'Write a line first.'; $('#talkNote').focus(); return; }
+      change('talks', talkId || `talk_${Date.now()}`, { ...talk, del: false, t: Date.now() });
+      sheet.close();
+      renderSaved();
+      toast('Saved');
+    }
+    function deleteTalk() {
+      const id = talkId;
+      const before = state.book.talks[id];
+      change('talks', id, { who: '', note: '', del: true, t: Date.now() });
+      sheet.close();
+      renderSaved();
+      toast('Talk deleted', () => { change('talks', id, { ...before, t: Date.now() }); render(); });
     }
 
     /* ---------- me ---------- */
@@ -1103,11 +1237,11 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         <button type="button" class="btn wide" data-action="signOut">Sign out</button>`;
       if (auth.status === 'offline') return '<p class="sub">Connect to the internet to sign in.</p><button type="button" class="btn wide" data-action="retryAuth">Try again</button>';
       if (auth.status !== 'ready') return '<p class="sub">Checking your account…</p>';
-      return '<p class="sub">Keeps your saved and written questions on all your devices. The same account works in the other vLin Labs apps.</p><button type="button" class="btn primary wide" data-action="signIn">Sign in or create account</button>';
+      return '<p class="sub">Keeps your questions and talks on all your devices. The same account works in the other vLin Labs apps.</p><button type="button" class="btn primary wide" data-action="signIn">Sign in or create account</button>';
     }
     const backupHtml = () => `<h2>Your data</h2>
       <section class="card stack">
-        <p class="sub">${synced() ? 'Your questions are saved to your account and follow you to any device where you sign in.' : 'Your questions stay on this device. Sign in to keep them in your account, or back them up so you don’t lose them.'}</p>
+        <p class="sub">${synced() ? 'Your questions and talks are saved to your account and follow you to any device where you sign in.' : 'Your questions and talks stay on this device. Sign in to keep them in your account, or back them up so you don’t lose them.'}</p>
         <button type="button" class="btn wide" data-action="export">Save a backup</button>
         <button type="button" class="btn wide" data-action="import">Restore a backup</button>
       </section>`;
@@ -1141,7 +1275,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         <div id="backup">${backupHtml()}</div>
         <details class="card about"><summary>About Deeper ${icon('down')}</summary><div class="more stack">
           <p class="sub">${BASE_QUESTIONS.length} conversation starters for friends, family and small groups, with one set for everyone and one for people of faith. Colors get darker as questions go deeper.</p>
-          <p class="sub">Works offline once it has opened. Questions you write are private to you.</p></div></details>
+          <p class="sub">Works offline once it has opened. Questions you write and talks you keep are private to you.</p></div></details>
         <section class="card support"><h2>Support Deeper</h2><p>Deeper is free to use. If it has helped you, a gift of any size helps us keep making it better.</p>
           <a class="btn primary" href="${VLIN_SUPPORT.venmo}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg> Support on Venmo</a><a class="btn" href="${VLIN_SUPPORT.github}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg> GitHub Sponsors</a></section>
         </div></div>
@@ -1158,6 +1292,22 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
     sheet.addEventListener('close', () => { sheet.innerHTML = ''; });
 
+    let plan = { who: 'friend', time: '30' };
+    function planSheet() {
+      const depths = planDepths(LENGTHS[plan.time][1]);
+      const topics = WHO[plan.who][1][state.mode];
+      const top = $('.sheetbody', sheet)?.scrollTop || 0;
+      showSheet('Plan a talk', `<div class="stack">
+        <div><span class="label">Who’s here?</span><div class="chips" role="group" aria-label="Who’s here?">${Object.entries(WHO).map(([v, [name]]) => `<button type="button" class="chip" data-action="planWho" data-value="${v}" aria-pressed="${v === plan.who}">${name}</button>`).join('')}</div>
+          <p class="hint" style="margin-inline:0">From ${esc(`${topics[0]}, ${topics[1]} and ${topics[2]}`)}.</p></div>
+        <div><span class="label">How long?</span>${seg('planTime', plan.time, Object.entries(LENGTHS).map(([v, [name]]) => [v, name]), 'How long?')}</div>
+        <div><div class="steps" aria-hidden="true">${depths.map((d, i) => `<i data-kind="${state.mode}" data-lvl="${DEPTHS.indexOf(d) + 1}" style="margin-top:${Math.round(i / (depths.length - 1) * 36)}px"></i>`).join('')}</div>
+          <p class="hint" style="margin-inline:0">Starts light and ends deep.</p></div>
+        <button type="button" class="btn primary wide" data-action="startPlan">Start with ${depths.length} questions</button>
+        <button type="button" class="link wide" data-action="topicSheet">Pick one topic instead</button></div>`);
+      $('.sheetbody', sheet).scrollTop = top;
+    }
+
     let pick = null;
     function filterSheet() {
       const count = (t, d) => pool(state.mode, t, d).length;
@@ -1167,7 +1317,8 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       showSheet('Choose a deck', `<div class="stack">
         <div><span class="label">Depth</span>${seg('pickDepth', pick.depth, [['All', 'Any'], ...DEPTHS.map(d => [d, d, !count(pick.topic, d)])], 'Depth')}</div>
         <div><span class="label">Topic</span><div class="chips">${chips.map(([v, text]) => `<button type="button" class="chip" data-action="pickTopic" data-value="${esc(v)}" aria-pressed="${v === pick.topic}">${esc(text)}</button>`).join('')}</div></div>
-        <div class="pair" style="margin-top:22px"><button type="button" class="btn primary" data-action="applyPick">Shuffle ${plural(count(pick.topic, pick.depth), 'question')}</button></div></div>`);
+        <div class="pair" style="margin-top:22px"><button type="button" class="btn primary" data-action="applyPick">Shuffle ${plural(count(pick.topic, pick.depth), 'question')}</button></div>
+        <button type="button" class="link wide" data-action="planSheet">Plan a talk instead</button></div>`);
       $('.sheetbody', sheet).scrollTop = top;
     }
 
@@ -1294,7 +1445,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
 
     /* ---------- backup ---------- */
     async function exportBackup() {
-      const file = new File([JSON.stringify({ favorites: state.favorites, customQuestions: state.customQuestions }, null, 2)], 'deeper-backup.json', { type: 'application/json' });
+      const file = new File([JSON.stringify({ favorites: state.favorites, customQuestions: state.customQuestions, talks: state.talks }, null, 2)], 'deeper-backup.json', { type: 'application/json' });
       if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
         try { await navigator.share({ files: [file] }); return; }
         catch (e) { if (e.name === 'AbortError') return; }
@@ -1312,19 +1463,20 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       if (!picked) return;
       try {
         const data = JSON.parse(await picked.text());
-        if (!Array.isArray(data?.favorites) && !Array.isArray(data?.customQuestions)) throw new Error('not a backup');
-        const total = () => state.customQuestions.length + state.favorites.length;
+        if (!Array.isArray(data?.favorites) && !Array.isArray(data?.customQuestions) && !Array.isArray(data?.talks)) throw new Error('not a backup');
+        const total = () => state.customQuestions.length + state.favorites.length + state.talks.length;
         const before = total();
-        const file = bookFromLists(data.favorites, data.customQuestions, Date.now());
+        const file = bookFromLists(data.favorites, data.customQuestions, Date.now(), data.talks);
         // What you already have stays as it is; a backup only adds.
         for (const id of [...state.favorites, ...state.customQuestions.map(q => q.id)]) { if (state.favorites.includes(id)) delete file.saved[id]; if (byId.has(id)) delete file.mine[id]; }
+        for (const { id } of state.talks) delete file.talks[id];
         mergeBook(state.book, file);
         reindex();
         tidyDecks();
         persist();
         queueSync();
         render();
-        toast(`Restored ${plural(total() - before, 'question')}`);
+        toast(`Restored ${plural(total() - before, 'item')}`);
       } catch (_) { toast('That file is not a Deeper backup'); }
     });
 
@@ -1423,7 +1575,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     // Shows new data without interrupting typing or an open sheet.
     function refresh() {
       const now = tab();
-      if (now === 'cards') { if (!drag) renderCards(); }
+      if (now === 'cards') { if (!drag && !document.activeElement?.matches('#card input, #card textarea')) renderCards(); }
       else if (now === 'topics') { if ($('#topicsBody')) $('#topicsBody').innerHTML = topicsBody(); }
       else render();
     }
@@ -1510,7 +1662,19 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       saveCard: (_, el) => { const on = toggleSave(current().id); el.setAttribute('aria-pressed', on); toast(on ? 'Saved' : 'Removed from saved'); },
       share,
       shuffle: () => { const d = deck(); d.order = shuffled(d.order); d.index = 0; open = false; persist(); renderCards(); },
-      filters: () => { pick = { topic: deck().topic, depth: deck().depth }; filterSheet(); },
+      // Opens the kind of deck you are in: a topic if you picked one, otherwise a plan.
+      filters: () => { const d = deck(); if (d.topic === PLAN || (d.topic === 'All' && d.depth === 'All')) planSheet(); else ACTIONS.topicSheet(); },
+      topicSheet: () => { const d = deck(); pick = { topic: d.topic === PLAN ? 'All' : d.topic, depth: d.depth }; filterSheet(); },
+      planSheet,
+      planWho: v => { plan.who = v; planSheet(); },
+      planTime: v => { plan.time = v; planSheet(); },
+      startPlan: () => { dealPlan(state.mode, plan.who, plan.time); open = false; persist(); sheet.close(); renderCards(); },
+      prayTalk,
+      skipTalk: () => { deal(state.mode); persist(); renderCards(); },
+      addTalk: () => { talkId = ''; talkSheet(); },
+      editTalk: id => { talkId = id; talkSheet(); },
+      deleteTalk,
+      planTalk: () => { visit('cards'); setTimeout(planSheet, 60); }, // After the tab has changed, which closes any sheet.
       pickTopic: v => { pick.topic = v; filterSheet(); },
       pickDepth: v => { pick.depth = v; filterSheet(); },
       applyPick: () => { deal(state.mode, pick.topic, pick.depth); open = false; persist(); sheet.close(); renderCards(); },
@@ -1557,7 +1721,13 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       if (!el.isConnected && value !== undefined) document.querySelector(`[data-action="${action}"][data-value="${CSS.escape(value)}"]`)?.focus({ preventScroll: true });
     });
     sheet.addEventListener('input', () => { const el = $('.error', sheet); if (el) el.textContent = ''; });
-    document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'editor') saveDraft(); else submitAuth(); });
+    document.addEventListener('submit', e => { e.preventDefault(); ({ editor: saveDraft, talkForm: saveTalk, wrapForm: () => { if (keepTalk()) toast('Kept in Saved'); } }[e.target.id] || submitAuth)(); });
+    $('#cards').addEventListener('input', e => {
+      const d = deck();
+      if (e.target.id === 'wrapWho') d.who = e.target.value; else if (e.target.id === 'wrapNote') d.note = e.target.value; else return;
+      $('#wrapError').textContent = '';
+      persist();
+    });
     $('#topics').addEventListener('input', e => { query = e.target.value; $('#topicsBody').innerHTML = topicsBody(); });
 
     /* ---------- tabs ---------- */

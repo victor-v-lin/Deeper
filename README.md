@@ -8,7 +8,7 @@
 
 ## Accounts and sync
 
-Saved, written and already-seen questions sync to Firestore at `users/{uid}`, in a field named `deeper`. Altar uses other fields of the same record; writes always merge, so neither app touches the other's data. The Firestore rules must let a signed-in person read and write their own record:
+Saved, written and already-seen questions, and the notes in Talks, sync to Firestore at `users/{uid}`, in a field named `deeper`. Altar uses other fields of the same record; writes always merge, so neither app touches the other's data. The Firestore rules must let a signed-in person read and write their own record:
 
 ```
 match /users/{uid} {
