@@ -658,7 +658,7 @@ const BASE_QUESTIONS = [
   { id: 'c120', mode: 'christian', category: 'Gratitude & Joy', depth: 'Deep', q: 'What does it look like to let the peace of Christ rule your heart this week?', f: 'What is one thing you can stop carrying right now?' }
 ];
   </script>
-  <script src="lock.js?v=1" data-app="deeper"></script>
+  <script src="lock.js?v=2" data-app="deeper"></script>
   <script>
   (() => {
     'use strict';
@@ -1249,7 +1249,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     }
     const backupHtml = () => `<h2>Your data</h2>
       <section class="card stack">
-        <p class="sub">${synced() ? 'Your questions and talks are locked on this device before they’re saved to your account, so only you can read them.' : 'Your questions and talks stay on this device. Sign in to keep them in your account, or back them up so you don’t lose them.'}</p>
+        <p class="sub">${synced() ? 'Your questions and talks are encrypted on this device, then saved to your account. They follow you to any device where you sign in.' : 'Your questions and talks stay on this device. Sign in to keep them in your account, or back them up so you don’t lose them.'}</p>
         <button type="button" class="btn wide" data-action="export">Save a backup</button>
         <button type="button" class="btn wide" data-action="import">Restore a backup</button>
         ${VLock.privacyHtml()}
@@ -1284,7 +1284,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
         <div id="backup">${backupHtml()}</div>
         <details class="card about"><summary>About Deeper ${icon('down')}</summary><div class="more stack">
           <p class="sub">${BASE_QUESTIONS.length} conversation starters for friends, family and small groups, with one set for everyone and one for people of faith. Colors get darker as questions go deeper.</p>
-          <p class="sub">Works offline once it has opened. Questions you write and talks you keep are private to you, and vLin Labs can’t read them.</p></div></details>
+          <p class="sub">Works offline once it has opened. Questions you write and talks you keep aren’t shown to anyone else.</p></div></details>
         <section class="card support"><h2>Support Deeper</h2><p>Deeper is free to use. If it has helped you, a gift of any size helps us keep making it better.</p>
           <a class="btn primary" href="${VLIN_SUPPORT.venmo}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg> Support on Venmo</a><a class="btn" href="${VLIN_SUPPORT.github}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg> GitHub Sponsors</a></section>
         </div></div>
