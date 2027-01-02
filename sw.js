@@ -1,4 +1,4 @@
-const CACHE = 'deeper-v8';
+const CACHE = 'deeper-v9';
 const ASSETS = ['./', 'manifest.webmanifest', 'icons/icon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {

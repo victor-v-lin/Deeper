@@ -300,6 +300,56 @@ main > #cards { flex: 1 0 0; min-height: 350px; display: flex; flex-direction: c
   .toast { bottom: 14px; }
 }
 @media (max-width: 350px) { .strip .seg button { padding: 0 9px; min-width: 0; } .controls { gap: 6px; } }
+
+/* ===== vLin Labs wide screens: on a computer the tabs become a side menu and pages use the extra width. The same block is in Cedar, Altar, Deeper, FirstIndex, Brief and Lambfold. Phones and small windows never use it. ===== */
+.rail, .pane { display: none; }
+@media (min-width: 960px) and (min-height: 501px) {
+  body { --rail: 224px; --left: var(--rail); padding-left: var(--left); }
+  .rail { position: fixed; z-index: 20; inset: 0 auto 0 0; width: var(--rail); padding: 26px 14px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; background: var(--bg); border-right: 1px solid var(--line); }
+  .rail .who { display: flex; align-items: center; gap: 12px; padding: 0 8px 22px; font: 700 1.25rem/1.2 var(--serif); letter-spacing: -.01em; }
+  .rail .logo { width: 40px; height: 40px; border-radius: 12px; }
+  .rail a { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 16px; border-radius: 99px; text-decoration: none; color: var(--muted); font-size: 1rem; font-weight: 600; transition: background-color .2s ease; }
+  .rail a[aria-current] { background: var(--accent-soft); color: var(--accent); }
+  .rail .count { position: static; margin-left: auto; }
+  .dock.tabs, .head .brand { display: none; }
+  .dock, .toast { left: calc(50% + var(--left) / 2); }
+  #app { max-width: 1060px; padding: 42px 40px 64px; }
+  #app.read { max-width: 760px; padding-bottom: 130px; }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; align-items: start; }
+  .cols > div > h2:first-child, .cols > div > .headline:first-child, .cols > div > .two:first-child { margin-top: 0; }
+  .rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px 16px; }
+  .rows > * { grid-column: 1 / -1; }
+  .rows > :is(.row, .item) { grid-column: auto; margin-top: 0; }
+  .rows > h2 { margin: 14px 2px 0; }
+  .rows > h2:first-child { margin-top: 0; }
+  .rows > .btn.wide { justify-self: center; width: auto; min-width: 280px; }
+  .chips + .rows { margin-top: 12px; }
+  dialog { inset: 0; margin: auto; width: calc(100% - 80px); max-width: 560px; height: fit-content; max-height: min(760px, 86dvh); border-radius: 28px; }
+  dialog .toast { left: 50%; }
+}
+@media (min-width: 960px) and (min-height: 501px) and (hover: hover) {
+  .rail a:not([aria-current]):hover { background: var(--soft); color: var(--text); }
+  a.row:hover, button.row:hover { background: color-mix(in srgb, var(--card), var(--accent) 5%); }
+}
+/* With more room still, the list stays open beside what you picked from it. */
+@media (min-width: 1200px) and (min-height: 501px) {
+  body.split { --left: calc(var(--rail) + 372px); }
+  .split .pane { display: block; position: fixed; z-index: 15; inset: 0 auto 0 var(--rail); width: 372px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 42px 18px 40px; border-right: 1px solid var(--line); }
+  .pane .rows { display: block; }
+  .pane .rows > .row + .row { margin-top: 10px; }
+  .pane .rows > h2 { margin: 26px 2px 10px; }
+  .pane .row[aria-current] { box-shadow: inset 0 0 0 2px var(--accent); }
+}
+/* ===== end of vLin Labs wide screens ===== */
+@media (min-width: 960px) and (min-height: 501px) {
+  #app { left: var(--left); max-width: none; padding: 0; }
+  .toast { left: 50%; }
+  main { padding: 42px max(40px, calc((100% - 980px) / 2)) 40px; }
+  main:has(> #cards:not([hidden])) { padding-inline: max(40px, calc((100% - 760px) / 2)); }
+  .q { padding-inline: 40px; } .q-top { padding: 28px 40px 0; } .under button { padding-inline: 40px; } .reveal p { padding-inline: 40px; }
+  #saved .rows > .item, #topicsBody > .item { align-self: stretch; }
+}
+@media (min-width: 960px) and (min-height: 760px) { .q { --q: 3rem; } }
   </style>
 </head>
 <body>
@@ -310,7 +360,8 @@ main > #cards { flex: 1 0 0; min-height: 350px; display: flex; flex-direction: c
     <section id="saved" aria-label="Saved" hidden></section>
     <section id="me" aria-label="Me" hidden></section>
   </main>
-  <nav id="dock" class="dock" aria-label="Main"></nav>
+  <nav id="dock" class="dock tabs" aria-label="Main"></nav>
+  <nav id="rail" class="rail" aria-label="Main"></nav>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   </div>
   <dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
@@ -1024,7 +1075,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       $('#topics').innerHTML = `
         <header class="head"><div><h1>Topics</h1><p class="sub">${BASE_QUESTIONS.length} questions to explore</p></div></header>
         <div class="search">${icon('search')}<input id="search" type="search" placeholder="Search all questions" aria-label="Search all questions" autocomplete="off" enterkeyhint="search" value="${esc(query)}" /></div>
-        <div id="topicsBody">${topicsBody()}</div>`;
+        <div id="topicsBody" class="rows">${topicsBody()}</div>`;
     }
 
     /* ---------- saved ---------- */
@@ -1038,7 +1089,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       $('#saved').innerHTML = `
         <header class="head"><div><h1>Saved</h1><p class="sub">Questions worth keeping</p></div><button type="button" class="round" data-action="add" aria-label="Write a question">${icon('plus')}</button></header>
         <div style="margin-bottom:14px">${seg('shelf', shelf, [['saved', 'Saved'], ['mine', 'Written by you']], 'List')}</div>
-        ${list.length ? list.map(q => item(q, mine && 'edit')).join('') : empty}
+        ${list.length ? `<div class="rows">${list.map(q => item(q, mine && 'edit')).join('')}</div>` : empty}
         ${!mine && list.length ? `<button type="button" class="btn primary wide" style="margin-top:16px" data-action="playSaved">Talk through ${list.length === 1 ? 'this one' : `these ${list.length}`}</button>` : ''}`;
     }
 
@@ -1066,6 +1117,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
       const about = $('#me details')?.open;
       $('#me').innerHTML = `
         <header class="head"><div><h1>Me</h1><p class="sub">Progress and settings</p></div></header>
+        <div class="cols"><div>
         <div class="stats">
           <div><b>${seen}</b><span>Seen</span></div>
           <div><b>${state.favorites.length}</b><span>Saved</span></div>
@@ -1081,6 +1133,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
           <div class="setting"><span>Text size</span>${seg('size', state.size, [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']], 'Text size')}</div>
         </section>
         ${iphone ? '<h2>Add to your Home Screen</h2><section class="card"><p class="sub">In Safari, tap Share, then Add to Home Screen. Deeper opens full screen like an app.</p></section>' : ''}
+        </div><div>
         <h2>Help us improve</h2>
     <section class="card stack"><p class="sub">Have ideas to make the app better? Share your feedback and contact us at <a href="mailto:${VLIN_LABS.email}?subject=Deeper%20feedback">${VLIN_LABS.email}</a></p><a class="btn wide" href="mailto:${VLIN_LABS.email}?subject=Deeper%20feedback">Share feedback</a></section>
     <h2>More from vLin Labs</h2>
@@ -1091,6 +1144,7 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
           <p class="sub">Works offline once it has opened. Questions you write are private to you.</p></div></details>
         <section class="card support"><h2>Support Deeper</h2><p>Deeper is free to use. If it has helped you, a gift of any size helps us keep making it better.</p>
           <a class="btn primary" href="${VLIN_SUPPORT.venmo}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg> Support on Venmo</a><a class="btn" href="${VLIN_SUPPORT.github}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg> GitHub Sponsors</a></section>
+        </div></div>
         <p class="foot"><img class="logo" src="icons/icon.svg?v=4" alt="" width="26" height="26" />Deeper by vLin Labs, © 2026</p>`;
       if (about) $('#me details').open = true;
     }
@@ -1514,11 +1568,12 @@ const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 1
     function render() {
       const now = tab();
       for (const t of Object.keys(TABS)) $('#' + t).hidden = t !== now;
-      document.querySelectorAll('.dock a').forEach(a => { if (a.hash === '#/' + now) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+      document.querySelectorAll('.dock a, .rail a').forEach(a => { if (a.hash === '#/' + now) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
       TABS[now][2]();
       if (now === 'me') loadAuth();
     }
     $('#dock').innerHTML = Object.entries(TABS).map(([t, [name, glyph]]) => `<a href="#/${t}">${icon(glyph)}<span>${name}</span></a>`).join('');
+    $('#rail').innerHTML = `<div class="who"><img class="logo" src="icons/icon.svg?v=4" alt="" width="40" height="40" />Deeper</div>${$('#dock').innerHTML}`;
     // A shared link such as #q-r12 opens that card.
     function followLink() {
       const id = location.hash.match(/^#q-([\w-]+)$/)?.[1];
